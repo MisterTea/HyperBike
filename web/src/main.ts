@@ -2226,11 +2226,11 @@ export class HyperBikeApp {
     }
 
     // Smooth the tracked speed slightly so bumps/jumps never pump the zoom or pan
-    const speedBlend = 1.0 - Math.exp(-(rawForwardSpeed > this.camSpeedSmooth ? 3.8 : 2.6) * dt);
+    const speedBlend = 1.0 - Math.exp(-(rawForwardSpeed > this.camSpeedSmooth ? 4.2 : 2.6) * dt);
     this.camSpeedSmooth += (rawForwardSpeed - this.camSpeedSmooth) * speedBlend;
 
-    // Normalize speed into [0..1] with smoothstep curve (stopped < 45px/s -> 0, full speed >= 1120px/s -> 1)
-    const speedLin = Math.max(0, Math.min(1, (this.camSpeedSmooth - 45.0) / 1075.0));
+    // Normalize speed into [0..1] calibrated to actual full-throttle speed (~800 px/s) so full gas gets full pan & zoom-out!
+    const speedLin = Math.max(0, Math.min(1, (this.camSpeedSmooth - 40.0) / 760.0));
     const speedEased = speedLin * speedLin * (3.0 - 2.0 * speedLin);
     const turboBonus = !focus.ragdoll && focus.boosting ? 0.14 : 0;
 
@@ -2239,17 +2239,21 @@ export class HyperBikeApp {
     const portraitMult = isPortrait ? 0.62 : 1.0;
     const targetZoom =
       (CAM_ZOOM_MIN + (CAM_ZOOM_MAX - CAM_ZOOM_MIN) * speedEased + turboBonus * 0.55) * portraitMult;
-    const zoomSmoothTime = targetZoom > this.cam.zoom ? 0.52 : 0.68;
+    const zoomSmoothTime = targetZoom > this.cam.zoom ? 0.48 : 0.68;
     this.cam.zoom = smoothDamp(this.cam.zoom, targetZoom, this.camZoomVel, zoomSmoothTime, dt);
 
-    // 2. Smooth Mario-style horizontal pan: centered (0.0) when stopped, panned right (~24% viewport) at speed
-    const maxLookFrac = isPortrait ? 0.18 : 0.25;
+    // 2. Smooth Mario-style horizontal pan:
+    //    - Stopped (speedEased = 0): camLookFrac = 0.00 -> bike centered at 50% screen X
+    //    - Full speed (speedEased = 1): camLookFrac = 0.32 (landscape) / 0.27 (portrait) -> bike on LEFT side (~18-23% screen X), ~77-82% forward sightline!
+    //    - Turbo: pushes slightly further to ~15% screen X
+    const maxLookFrac = isPortrait ? 0.27 : 0.32;
     const targetLookFrac = Math.min(maxLookFrac + 0.03, maxLookFrac * speedEased + turboBonus * 0.22);
-    const lookSmoothTime = targetLookFrac > this.camLookFrac ? 0.52 : 0.72;
+    const lookSmoothTime = targetLookFrac > this.camLookFrac ? 0.45 : 0.70;
     this.camLookFrac = smoothDamp(this.camLookFrac, targetLookFrac, this.camLookVel, lookSmoothTime, dt);
 
     const { logicalW } = this.getLogicalViewport();
     const lookAheadWorldX = this.camLookFrac * logicalW * this.cam.zoom;
+    // Apply look-ahead directly onto focusX (no velocity-lagging spring on X!) so the bike stays locked on the left side at full speed!
     const targetX = focusX + lookAheadWorldX - SCREEN_W * 0.5;
     const targetY = focusY - SCREEN_H * 0.5 - speedEased * 18.0;
 
@@ -2262,15 +2266,15 @@ export class HyperBikeApp {
     }
     this.cam.prevBgX = targetX;
 
-    if (Math.abs(targetX - this.cam.x) > 1000.0) {
-      this.cam.x = targetX;
+    this.cam.x = targetX;
+    this.camXVel.v = 0;
+
+    if (Math.abs(targetY - this.cam.y) > 800.0) {
       this.cam.y = targetY;
-      this.camXVel.v = 0;
       this.camYVel.v = 0;
     } else {
-      // Critically-damped spring follow keeps motion buttery at every refresh rate
-      this.cam.x = smoothDamp(this.cam.x, targetX, this.camXVel, 0.13, dt);
-      this.cam.y = smoothDamp(this.cam.y, targetY, this.camYVel, 0.22, dt);
+      // Smooth critically-damped vertical follow so jumps & hills feel buttery
+      this.cam.y = smoothDamp(this.cam.y, targetY, this.camYVel, 0.20, dt);
     }
 
     // 3. Slight organic camera shake: subtle continuous speed/dirt/turbo rumble + smooth impulse trauma decay
