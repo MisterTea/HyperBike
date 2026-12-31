@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="1024"
+   height="768"
+   id="svg2"
+   sodipodi:version="0.32"
+   inkscape:version="0.46"
+   version="1.0"
+   sodipodi:docname="SinglePlayerMenuMockup.svg"
+   inkscape:output_extension="org.inkscape.output.svg.inkscape">
+  <defs
+     id="defs4">
+    <inkscape:perspective
+       sodipodi:type="inkscape:persp3d"
+       inkscape:vp_x="0 : 526.18109 : 1"
+       inkscape:vp_y="0 : 1000 : 0"
+       inkscape:vp_z="744.09448 : 526.18109 : 1"
+       inkscape:persp3d-origin="372.04724 : 350.78739 : 1"
+       id="perspective10" />
+    <inkscape:perspective
+       id="perspective2390"
+       inkscape:persp3d-origin="372.04724 : 350.78739 : 1"
+       inkscape:vp_z="744.09448 : 526.18109 : 1"
+       inkscape:vp_y="0 : 1000 : 0"
+       inkscape:vp_x="0 : 526.18109 : 1"
+       sodipodi:type="inkscape:persp3d" />
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     gridtolerance="10000"
+     guidetolerance="10"
+     objecttolerance="10"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.35"
+     inkscape:cx="505.52381"
+     inkscape:cy="445.52693"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer2"
+     showgrid="false"
+     inkscape:window-width="640"
+     inkscape:window-height="669"
+     inkscape:window-x="267"
+     inkscape:window-y="153"
+     inkscape:window-maximized="0" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:groupmode="layer"
+     id="layer2"
+     inkscape:label="PickCircuit"
+     style="display:inline">
+    <image
+       sodipodi:absref="C:\Programming\HyperBike\Art\World-map-2004-cia-factbook-large-2m.jpg"
+       xlink:href="World-map-2004-cia-factbook-large-2m.jpg"
+       clip-path="none"
+       width="653.02515"
+       height="481.44278"
+       id="image2392"
+       x="167.68907"
+       y="188.27644" />
+    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2396"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;font-family:Bitstream Vera Sans"
+       transform="translate(245.71429,17.142858)"><flowRegion
+         id="flowRegion2398"><rect
+           id="rect2400"
+           width="234.28572"
+           height="57.142857"
+           x="117.14286"
+           y="180.93361" /></flowRegion><flowPara
+         id="flowPara2402">Pick a circuit</flowPara></flowRoot>  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="PlayCircuit">
+    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2443"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(-51.428568,14.285714)"><flowRegion
+         id="flowRegion2445"><rect
+           id="rect2447"
+           width="777.14288"
+           height="125.71429"
+           x="148.57143"
+           y="228" /></flowRegion><flowPara
+         id="flowPara2449">            Standings</flowPara><flowPara
+         id="flowPara2465">Place  Name     Points</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2451"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(2.8571429,-8.5714281)"><flowRegion
+         id="flowRegion2453"><rect
+           id="rect2455"
+           width="828.57141"
+           height="265.71429"
+           x="91.428574"
+           y="353.71429" /></flowRegion><flowPara
+         id="flowPara2457">4th: Bill                    53</flowPara><flowPara
+         id="flowPara2459">5th: Jim                   51</flowPara><flowPara
+         id="flowPara2461">6th: PLAYER          49</flowPara><flowPara
+         id="flowPara2463">7th: Tom                 47</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2467"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(-5.7142857,-8.5714289)"><flowRegion
+         id="flowRegion2469"><rect
+           id="rect2471"
+           width="354.28574"
+           height="308.57144"
+           x="634.28571"
+           y="288" /></flowRegion><flowPara
+         id="flowPara2475">Play Next Match</flowPara><flowPara
+         id="flowPara2479">Replay Last Match</flowPara><flowPara
+         id="flowPara2481">Forfeit Circuit</flowPara><flowPara
+         id="flowPara2527" /><flowPara
+         id="flowPara2529">Return to Menu</flowPara><flowPara
+         id="flowPara2531">Exit to Desktop</flowPara></flowRoot>  </g>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     style="display:inline">
+    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2404"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(-8.5714283,14.285715)"><flowRegion
+         id="flowRegion2406"><rect
+           id="rect2408"
+           width="474.28571"
+           height="114.28571"
+           x="82.85714"
+           y="610.85712" /></flowRegion><flowPara
+         id="flowPara2410">Upgrade your bike</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2412"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(71.428568,34.285715)"><flowRegion
+         id="flowRegion2414"><rect
+           id="rect2416"
+           width="322.85715"
+           height="60"
+           x="37.142857"
+           y="656.57141" /></flowRegion><flowPara
+         id="flowPara2418">Body</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2420"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(210.2154,36.693411)"><flowRegion
+         id="flowRegion2422"><rect
+           id="rect2424"
+           width="322.85715"
+           height="60"
+           x="37.142857"
+           y="656.57141" /></flowRegion><flowPara
+         id="flowPara2426">Wheels</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2428"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(567.35825,-43.306589)"><flowRegion
+         id="flowRegion2430"><rect
+           id="rect2432"
+           width="322.85715"
+           height="60"
+           x="37.142857"
+           y="656.57141" /></flowRegion><flowPara
+         id="flowPara2434">Saved Replays</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2483"
+       style="font-size:40px;font-style:normal;font-weight:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(20,-25.714286)"><flowRegion
+         id="flowRegion2485"><rect
+           id="rect2487"
+           width="354.28571"
+           height="171.42857"
+           x="588.57141"
+           y="688" /></flowRegion><flowPara
+         id="flowPara2489">yoyo1</flowPara><flowPara
+         id="flowPara2491">midget replay</flowPara></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2513"
+       style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;writing-mode:lr-tb;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+       transform="translate(-20,-128.57143)"><flowRegion
+         id="flowRegion2515"><rect
+           id="rect2517"
+           width="548.57141"
+           height="125.71429"
+           x="274.28571"
+           y="170.85715"
+           style="text-align:center;line-height:125%;writing-mode:lr-tb;text-anchor:middle" /></flowRegion><flowPara
+         id="flowPara2519">The Midgetbowl circuit</flowPara><flowPara
+         id="flowPara2521">Location: USA</flowPara></flowRoot>  </g>
+</svg>

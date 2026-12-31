@@ -1,0 +1,3 @@
+[submodule "deps/RakNet"]
+	path = deps/RakNet
+	url = https://github.com/facebookarchive/RakNet.git

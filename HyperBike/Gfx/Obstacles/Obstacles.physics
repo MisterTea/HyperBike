@@ -1,0 +1,124 @@
+Ramp
+1 Gfx/Obstacles/Ramp.png 0
+3 120
+
+100
+
+3
+3 120
+329 0
+329 120
+0
+
+DoubleRamp
+1 Gfx/Obstacles/DoubleRamp.png 0
+3 120
+
+200
+
+3
+3 120
+329 0
+329 120
+0
+
+Roadblock
+2 Gfx/Obstacles/RoadblockBack.png 0 Gfx/Obstacles/RoadblockFront.png 200
+13 100
+
+200
+
+4
+13 16
+43 16
+43 46
+13 46
+0
+
+Boulder
+1 Gfx/Obstacles/Boulder.png 0
+0 153
+
+100
+
+4
+21 13
+144 22
+165 200
+11 184
+0
+
+SmallBoulder
+1 Gfx/Obstacles/SmallBoulder.png 0
+0 30
+
+100
+
+4
+8 -17
+48 -11
+54 44
+2 42
+0
+
+WaterHazard
+1 Gfx/Obstacles/Water.png 0
+0 0
+
+200
+
+0
+
+Trunks2
+1 Gfx/Obstacles/Trunks2.png 0
+9 150
+
+500
+
+4
+13 16
+43 16
+43 46
+13 46
+0
+
+LogRamp
+1 Gfx/Obstacles/LogRamp.png 0
+9 150
+
+500
+
+3
+9 150
+404 10
+404 150
+0
+
+__FINISHED__
+
+(NAME)
+(NUMBER OF IMAGES) (IMAGE) (HOW CLOSE IN Z), (IMAGE) (HOW CLOSE IN Z), (IMAGE) (HOW CLOSE IN Z), (IMAGE) (HOW CLOSE IN Z), ....
+(LOCATION OF BOTTOM-BACK-LEFT IN IMAGE)
+
+(Z-WIDTH)
+
+(NUMBER OF POINTS IN PHYSICS SHAPE)
+(POINT)
+(POINT)
+(POINT)
+...
+
+(NUMBER OF POINTS IN PHYSICS SHAPE)
+(POINT)
+(POINT)
+(POINT)
+...
+
+(NUMBER OF POINTS IN PHYSICS SHAPE)
+(POINT)
+(POINT)
+(POINT)
+...
+
+0
+

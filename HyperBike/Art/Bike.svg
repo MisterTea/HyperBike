@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="744.09448819"
+   height="1052.3622047"
+   id="svg2"
+   sodipodi:version="0.32"
+   inkscape:version="0.46"
+   sodipodi:docname="Bike.svg"
+   inkscape:output_extension="org.inkscape.output.svg.inkscape">
+  <defs
+     id="defs4">
+    <inkscape:perspective
+       sodipodi:type="inkscape:persp3d"
+       inkscape:vp_x="0 : 526.18109 : 1"
+       inkscape:vp_y="0 : 1000 : 0"
+       inkscape:vp_z="744.09448 : 526.18109 : 1"
+       inkscape:persp3d-origin="372.04724 : 350.78739 : 1"
+       id="perspective10" />
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     gridtolerance="10000"
+     guidetolerance="10"
+     objecttolerance="10"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="1"
+     inkscape:cx="195.53433"
+     inkscape:cy="289.0398"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     inkscape:window-width="771"
+     inkscape:window-height="695"
+     inkscape:window-x="1441"
+     inkscape:window-y="161" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       sodipodi:type="arc"
+       style="opacity:1;fill:#0013ff;fill-opacity:1;stroke:none;stroke-width:15;stroke-linecap:square;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="BackWheel"
+       sodipodi:cx="301.42856"
+       sodipodi:cy="310.93362"
+       sodipodi:rx="90"
+       sodipodi:ry="90"
+       d="M 391.42856,310.93362 A 90,90 0 1 1 211.42856,310.93362 A 90,90 0 1 1 391.42856,310.93362 z"
+       transform="matrix(0.2777778,0,0,0.2777778,-9.7301569,870.99173)"
+       inkscape:label="#path2383" />
+    <path
+       sodipodi:type="arc"
+       style="opacity:1;fill:#0013ff;fill-opacity:1;stroke:none;stroke-width:15;stroke-linecap:square;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="FrontWheel"
+       sodipodi:cx="301.42856"
+       sodipodi:cy="310.93362"
+       sodipodi:rx="90"
+       sodipodi:ry="90"
+       d="M 391.42856,310.93362 A 90,90 0 1 1 211.42856,310.93362 A 90,90 0 1 1 391.42856,310.93362 z"
+       transform="matrix(0.2777778,0,0,0.2777778,147.26984,870.99172)"
+       inkscape:label="#path3155" />
+    <rect
+       style="opacity:1;fill:#0a8300;fill-opacity:1;stroke:none;stroke-width:15;stroke-linecap:square;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="Body"
+       width="100"
+       height="20"
+       x="99"
+       y="912.36218"
+       inkscape:label="#rect3157" />
+    <rect
+       style="opacity:1;fill:#0a8300;fill-opacity:1;stroke:none;stroke-width:15;stroke-linecap:square;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="FrontShaft"
+       width="10"
+       height="10"
+       x="219"
+       y="897.36218"
+       inkscape:label="#rect3161" />
+    <rect
+       style="opacity:1;fill:#0a8300;fill-opacity:1;stroke:none;stroke-width:15;stroke-linecap:square;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="BackShaft"
+       width="10"
+       height="10"
+       x="70"
+       y="888.36218"
+       inkscape:label="#rect3163" />
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+26
+Energizer 2800 2
+Energizer 2950 2
+DoubleRamp 3600 1
+Energizer 4600 1
+Energizer 4750 1
+Energizer 4900 1
+LogRamp 6800 0
+Energizer 8000 2
+Energizer 8150 2
+DoubleRamp 9800 3
+Energizer 10800 3
+Energizer 10950 3
+Ramp 12100 0
+Ramp 12100 4
+Energizer 13200 0
+Energizer 13350 0
+LogRamp 14800 0
+Energizer 16000 2
+Energizer 16150 2
+Energizer 16300 2
+DoubleRamp 17600 1
+DoubleRamp 17600 3
+Energizer 18800 2
+Energizer 18950 2
+Boulder 19700 0
+Boulder 19700 4
+24
+-2000 500
+3100 500
+4200 500
+4600 200
+5050 500
+5800 500
+6250 180
+6650 500
+8400 500
+8850 160
+9300 500
+11200 500
+11650 220
+12050 500
+13600 500
+14050 140
+14550 500
+16500 500
+16950 200
+17400 500
+19100 500
+19500 300
+19900 500
+21000 500

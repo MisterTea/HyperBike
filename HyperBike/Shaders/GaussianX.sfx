@@ -1,0 +1,30 @@
+texture framebuffer
+vec2 framebufferSize
+float grayFraction
+
+effect
+{
+    // Get the value of the current screen pixel
+    vec4 pixel = (
+	framebuffer(_in + vec2(-5.0/framebufferSize.x,0))*0.013 + 
+	framebuffer(_in + vec2(-4.0/framebufferSize.x,0))*0.027 + 
+	framebuffer(_in + vec2(-3.0/framebufferSize.x,0))*0.065 + 
+	framebuffer(_in + vec2(-2.0/framebufferSize.x,0))*0.120 + 
+	framebuffer(_in + vec2(-1.0/framebufferSize.x,0))*0.175 + 
+	framebuffer(_in + vec2(0,0))*0.2 + 
+	framebuffer(_in + vec2(1.0/framebufferSize.x,0))*0.175 + 
+	framebuffer(_in + vec2(2.0/framebufferSize.x,0))*0.120 + 
+	framebuffer(_in + vec2(3.0/framebufferSize.x,0))*0.065 + 
+	framebuffer(_in + vec2(4.0/framebufferSize.x,0))*0.027 + 
+	framebuffer(_in + vec2(5.0/framebufferSize.x,0))*0.013
+	);
+    //_in
+
+    // Compute its gray level
+    float gray = pixel.r * 0.39 + pixel.g * 0.50 + pixel.b * 0.11;
+
+    // Finally write the output pixel using 50% of the source pixel and 50% of its colored version
+    vec3 outColor = vec3(gray,gray,gray)*grayFraction + pixel.rgb*(1-grayFraction);
+    _out = vec4(outColor.r,outColor.g,outColor.b,1.0);
+}
+

@@ -1,0 +1,58 @@
+Gfx/Landscapes/motocross1/Landscape_Layer_1.jpg
+
+Gfx/Landscapes/motocross1/Landscape_Layer_1b.jpg
+
+Gfx/Landscapes/motocross1/Background.jpg
+0
+0.20
+-700 1024
+
+Gfx/Landscapes/motocross1/Landscape_Layer_6.png
+0
+0.40
+28 256
+
+Gfx/Landscapes/motocross1/Landscape_Layer_5.png
+0
+0.50
+110 256
+
+Gfx/Landscapes/motocross1/Mud.jpg
+0
+0.20
+365 512
+
+Gfx/Landscapes/motocross1/Landscape_Layer_4.png
+0
+0.50
+270 256
+
+Gfx/Landscapes/motocross1/Landscape_Layer_3.png
+0
+0.70
+162 256
+
+Gfx/Landscapes/motocross1/Landscape_Layer_2.png
+0
+0.80
+245 256
+
+Gfx/Landscapes/motocross1/Landscape_Layer_0.png
+1
+1.00
+622 1024
+
+__FINISHED__
+
+
+
+
+(NAME)
+(0 = BACKGROUND, 1 = FOREGROUND)
+(SPEEDUP)
+(Y) (HEIGHT)
+
+POWER OF 2:
+It needs to be like this:
+16, 32, 64, 128, 256, 512, 1024
+So you can have: 16x16, 16x32, 16x64

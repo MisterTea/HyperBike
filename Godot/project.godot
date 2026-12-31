@@ -1,0 +1,17 @@
+; HyperBike Godot edition
+config_version=5
+[application]
+config/name="HyperBike"
+run/main_scene="res://main.tscn"
+[display]
+window/size/viewport_width=1024
+window/size/viewport_height=768
+window/size/window_width_override=1024
+window/size/window_height_override=768
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[physics]
+2d/default_gravity=500.0

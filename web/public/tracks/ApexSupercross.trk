@@ -1,0 +1,222 @@
+133
+Energizer 3250 4
+Energizer 3400 4
+Energizer 3325 2
+SmallBoulder 4460 4
+SteepRamp 5080 2
+Ramp 5080 0
+MudPit 5520 1
+OilSlick 5520 3
+MudPit 5780 2
+OilSlick 5780 4
+BoostPad 6350 4
+CoolantGate 6750 1
+Energizer 8020 2
+BoostPad 8520 3
+BoostPad 8520 1
+Energizer 9940 3
+Energizer 9940 1
+BoostPad 10400 2
+BoostPad 10400 3
+BoostPad 10400 4
+LogRamp 10660 0
+Energizer 12760 1
+Energizer 12760 3
+Energizer 12760 0
+BoostPad 13200 2
+BoostPad 13200 1
+DoubleRamp 13450 2
+SteepRamp 13480 1
+Energizer 14500 1
+Energizer 14650 1
+BoostPad 16200 1
+BoostPad 16680 2
+BoostPad 17160 3
+SmallBoulder 16680 0
+SmallBoulder 17160 4
+BoostPad 17880 2
+Energizer 19020 4
+BoostPad 19520 3
+BoostPad 19520 0
+Energizer 20940 3
+Energizer 20940 0
+OilSlick 21660 3
+OilSlick 21660 1
+Energizer 21660 2
+OilSlick 22160 4
+OilSlick 22160 2
+OilSlick 22160 0
+BoostPad 22520 3
+BoostPad 22520 1
+BoostPad 23800 0
+BoostPad 23800 4
+DoubleRamp 24050 2
+SteepRamp 24080 1
+Energizer 25100 4
+Energizer 25250 4
+Energizer 27320 0
+BoostPad 27820 4
+BoostPad 27820 1
+Energizer 29240 4
+Energizer 29240 1
+BoostPad 29680 4
+BoostPad 29680 3
+BoostPad 29680 2
+SteepRamp 29980 3
+SteepRamp 29980 2
+SteepRamp 29980 1
+DoubleRamp 29960 3
+WideWaterHazard 30720 0
+WideWaterHazard 30920 0
+OilSlick 31060 4
+OilSlick 31060 0
+Energizer 32180 3
+Whoops 32860 1
+Whoops 32860 2
+Whoops 32860 3
+BoostPad 33180 4
+Whoops 33380 1
+Whoops 33380 2
+Whoops 33380 3
+SmallBoulder 33120 0
+Energizer 33820 4
+Boulder 35420 0
+Boulder 35420 3
+BoostPad 35420 0
+Boulder 36450 1
+SmallBoulder 36450 4
+BoostPad 36450 1
+Energizer 37120 1
+SteepRamp 37780 2
+Ramp 37780 0
+MudPit 38220 1
+OilSlick 38220 3
+MudPit 38480 2
+OilSlick 38480 4
+BoostPad 39050 3
+CoolantGate 39450 1
+BoostPad 40100 4
+BoostPad 40100 0
+DoubleRamp 40350 1
+SteepRamp 40380 3
+Energizer 41400 0
+Energizer 41550 0
+Whoops 43160 3
+Whoops 43160 2
+Whoops 43160 1
+BoostPad 43480 3
+Whoops 43680 3
+Whoops 43680 2
+Whoops 43680 1
+SmallBoulder 43420 4
+Energizer 44120 3
+Whoops 45520 0
+Whoops 45520 1
+Whoops 45520 2
+Whoops 45520 3
+Whoops 45520 4
+Whoops 45960 0
+Whoops 45960 2
+Whoops 45960 4
+BoostPad 46420 3
+BoostPad 46420 0
+LogRamp 46780 0
+Energizer 47520 4
+BoostPad 48000 3
+BoostPad 48000 2
+DoubleRamp 48250 2
+SteepRamp 48280 1
+Energizer 49300 2
+Energizer 49450 2
+Boulder 51920 0
+CoolantGate 52560 1
+BoostPad 53550 2
+BoostPad 53550 4
+87
+-2000 500
+2200 500
+2550 500
+3020 247
+3620 247
+4250 500
+4700 500
+7200 500
+7500 500
+8020 186
+8460 359
+8980 88
+9780 500
+10200 500
+10950 500
+11550 568
+12150 568
+12650 500
+13000 500
+13900 500
+14460 249
+14980 249
+15580 500
+15900 500
+16800 500
+17300 398
+17820 500
+18200 500
+18500 500
+19020 224
+19460 376
+19980 138
+20780 500
+21200 500
+22400 500
+22880 311
+23360 500
+23600 500
+24500 500
+25060 223
+25580 223
+26180 500
+26500 500
+26800 500
+27320 186
+27760 359
+28280 88
+29080 500
+29500 500
+30320 500
+30680 548
+31080 548
+31620 339
+32180 500
+32500 500
+33850 500
+34250 350
+34680 500
+34900 500
+35700 500
+36250 315
+36850 500
+37400 500
+39900 500
+40800 500
+41360 217
+41880 217
+42480 500
+42800 500
+44150 500
+44550 347
+44980 500
+45200 500
+47800 500
+48700 500
+49260 220
+49780 220
+50380 500
+50700 500
+51020 500
+51680 241
+52250 97
+52750 97
+53420 500
+53800 500
+54800 500
+55800 500

@@ -1,0 +1,19 @@
+uniform sampler2D framebuffer;
+uniform vec3 color;
+uniform float grayFraction;
+
+void main()
+{
+    // Get the value of the current screen pixel
+    vec4 pixel = texture2D(framebuffer,gl_TexCoord[0].xy);
+
+    float alpha = pixel.a;
+
+    // Compute its gray level
+    float gray = pixel.r * 0.39 + pixel.g * 0.50 + pixel.b * 0.11;
+
+    // Finally write the output pixel using 50% of the source pixel and 50% of its colored version
+    gl_FragColor.rgb = vec3(gray * color) * grayFraction + pixel.rgb * (1.0 - grayFraction);
+    gl_FragColor.a = alpha;
+}
+

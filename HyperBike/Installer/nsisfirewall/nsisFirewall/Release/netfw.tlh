@@ -1,0 +1,832 @@
+﻿// Created by Microsoft (R) C/C++ Compiler Version 15.00.21022.08 (3227e637).
+//
+// c:\programming\hyperbike\installer\nsisfirewall\nsisfirewall\release\netfw.tlh
+//
+// C++ source equivalent of Win32 type library netfw.tlb
+// compiler-generated file created 10/25/10 at 07:53:31 - DO NOT EDIT!
+
+#pragma once
+#pragma pack(push, 8)
+
+#include <comdef.h>
+
+namespace NetFwTypeLib {
+
+//
+// Forward references and typedefs
+//
+
+struct __declspec(uuid("58fbcf7c-e7a9-467c-80b3-fc65e8fcca08"))
+/* LIBID */ __NetFwTypeLib;
+struct __declspec(uuid("d4becddf-6f73-4a83-b832-9c66874cd20e"))
+/* dual interface */ INetFwRemoteAdminSettings;
+enum NET_FW_IP_VERSION_;
+enum NET_FW_SCOPE_;
+struct __declspec(uuid("a6207b2e-7cdd-426a-951e-5e1cbc5afead"))
+/* dual interface */ INetFwIcmpSettings;
+struct __declspec(uuid("e0483ba0-47ff-4d9c-a6d6-7741d0b195f7"))
+/* dual interface */ INetFwOpenPort;
+enum NET_FW_IP_PROTOCOL_;
+struct __declspec(uuid("c0e9d7fa-e07e-430a-b19a-090ce82d92e2"))
+/* dual interface */ INetFwOpenPorts;
+struct __declspec(uuid("79fd57c8-908e-4a36-9888-d5b3f0a444cf"))
+/* dual interface */ INetFwService;
+enum NET_FW_SERVICE_TYPE_;
+struct __declspec(uuid("79649bb4-903e-421b-94c9-79848e79f6ee"))
+/* dual interface */ INetFwServices;
+struct __declspec(uuid("b5e64ffa-c2c5-444e-a301-fb5e00018050"))
+/* dual interface */ INetFwAuthorizedApplication;
+struct __declspec(uuid("644efd52-ccf9-486c-97a2-39f352570b30"))
+/* dual interface */ INetFwAuthorizedApplications;
+struct __declspec(uuid("174a0dda-e9f9-449d-993b-21ab667ca456"))
+/* dual interface */ INetFwProfile;
+enum NET_FW_PROFILE_TYPE_;
+struct __declspec(uuid("d46d2478-9ac9-4008-9dc7-5563ce5536cc"))
+/* dual interface */ INetFwPolicy;
+struct __declspec(uuid("f7898af5-cac4-4632-a2ec-da06e5111af2"))
+/* dual interface */ INetFwMgr;
+struct __declspec(uuid("4fbe7fe9-4ad1-4d70-bb77-66963016fd09"))
+/* dual interface */ INetFwMgrPrivate;
+
+//
+// Smart pointer typedef declarations
+//
+
+_COM_SMARTPTR_TYPEDEF(INetFwRemoteAdminSettings, __uuidof(INetFwRemoteAdminSettings));
+_COM_SMARTPTR_TYPEDEF(INetFwIcmpSettings, __uuidof(INetFwIcmpSettings));
+_COM_SMARTPTR_TYPEDEF(INetFwOpenPort, __uuidof(INetFwOpenPort));
+_COM_SMARTPTR_TYPEDEF(INetFwOpenPorts, __uuidof(INetFwOpenPorts));
+_COM_SMARTPTR_TYPEDEF(INetFwService, __uuidof(INetFwService));
+_COM_SMARTPTR_TYPEDEF(INetFwServices, __uuidof(INetFwServices));
+_COM_SMARTPTR_TYPEDEF(INetFwAuthorizedApplication, __uuidof(INetFwAuthorizedApplication));
+_COM_SMARTPTR_TYPEDEF(INetFwAuthorizedApplications, __uuidof(INetFwAuthorizedApplications));
+_COM_SMARTPTR_TYPEDEF(INetFwProfile, __uuidof(INetFwProfile));
+_COM_SMARTPTR_TYPEDEF(INetFwPolicy, __uuidof(INetFwPolicy));
+_COM_SMARTPTR_TYPEDEF(INetFwMgr, __uuidof(INetFwMgr));
+_COM_SMARTPTR_TYPEDEF(INetFwMgrPrivate, __uuidof(INetFwMgrPrivate));
+
+//
+// Type library items
+//
+
+enum NET_FW_IP_VERSION_
+{
+    NET_FW_IP_VERSION_V4 = 0,
+    NET_FW_IP_VERSION_V6 = 1,
+    NET_FW_IP_VERSION_ANY = 2,
+    NET_FW_IP_VERSION_MAX = 3
+};
+
+enum NET_FW_SCOPE_
+{
+    NET_FW_SCOPE_ALL = 0,
+    NET_FW_SCOPE_LOCAL_SUBNET = 1,
+    NET_FW_SCOPE_CUSTOM = 2,
+    NET_FW_SCOPE_MAX = 3
+};
+
+struct __declspec(uuid("d4becddf-6f73-4a83-b832-9c66874cd20e"))
+INetFwRemoteAdminSettings : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetIpVersion,put=PutIpVersion))
+    enum NET_FW_IP_VERSION_ IpVersion;
+    __declspec(property(get=GetScope,put=PutScope))
+    enum NET_FW_SCOPE_ Scope;
+    __declspec(property(get=GetRemoteAddresses,put=PutRemoteAddresses))
+    _bstr_t RemoteAddresses;
+    __declspec(property(get=GetEnabled,put=PutEnabled))
+    VARIANT_BOOL Enabled;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    enum NET_FW_IP_VERSION_ GetIpVersion ( );
+    void PutIpVersion (
+        enum NET_FW_IP_VERSION_ IpVersion );
+    enum NET_FW_SCOPE_ GetScope ( );
+    void PutScope (
+        enum NET_FW_SCOPE_ Scope );
+    _bstr_t GetRemoteAddresses ( );
+    void PutRemoteAddresses (
+        _bstr_t remoteAddrs );
+    VARIANT_BOOL GetEnabled ( );
+    void PutEnabled (
+        VARIANT_BOOL Enabled );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_IpVersion (
+        /*[out,retval]*/ enum NET_FW_IP_VERSION_ * IpVersion ) = 0;
+      virtual HRESULT __stdcall put_IpVersion (
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion ) = 0;
+      virtual HRESULT __stdcall get_Scope (
+        /*[out,retval]*/ enum NET_FW_SCOPE_ * Scope ) = 0;
+      virtual HRESULT __stdcall put_Scope (
+        /*[in]*/ enum NET_FW_SCOPE_ Scope ) = 0;
+      virtual HRESULT __stdcall get_RemoteAddresses (
+        /*[out,retval]*/ BSTR * remoteAddrs ) = 0;
+      virtual HRESULT __stdcall put_RemoteAddresses (
+        /*[in]*/ BSTR remoteAddrs ) = 0;
+      virtual HRESULT __stdcall get_Enabled (
+        /*[out,retval]*/ VARIANT_BOOL * Enabled ) = 0;
+      virtual HRESULT __stdcall put_Enabled (
+        /*[in]*/ VARIANT_BOOL Enabled ) = 0;
+};
+
+struct __declspec(uuid("a6207b2e-7cdd-426a-951e-5e1cbc5afead"))
+INetFwIcmpSettings : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetAllowOutboundDestinationUnreachable,put=PutAllowOutboundDestinationUnreachable))
+    VARIANT_BOOL AllowOutboundDestinationUnreachable;
+    __declspec(property(get=GetAllowRedirect,put=PutAllowRedirect))
+    VARIANT_BOOL AllowRedirect;
+    __declspec(property(get=GetAllowInboundEchoRequest,put=PutAllowInboundEchoRequest))
+    VARIANT_BOOL AllowInboundEchoRequest;
+    __declspec(property(get=GetAllowOutboundTimeExceeded,put=PutAllowOutboundTimeExceeded))
+    VARIANT_BOOL AllowOutboundTimeExceeded;
+    __declspec(property(get=GetAllowOutboundParameterProblem,put=PutAllowOutboundParameterProblem))
+    VARIANT_BOOL AllowOutboundParameterProblem;
+    __declspec(property(get=GetAllowOutboundSourceQuench,put=PutAllowOutboundSourceQuench))
+    VARIANT_BOOL AllowOutboundSourceQuench;
+    __declspec(property(get=GetAllowInboundRouterRequest,put=PutAllowInboundRouterRequest))
+    VARIANT_BOOL AllowInboundRouterRequest;
+    __declspec(property(get=GetAllowInboundTimestampRequest,put=PutAllowInboundTimestampRequest))
+    VARIANT_BOOL AllowInboundTimestampRequest;
+    __declspec(property(get=GetAllowInboundMaskRequest,put=PutAllowInboundMaskRequest))
+    VARIANT_BOOL AllowInboundMaskRequest;
+    __declspec(property(get=GetAllowOutboundPacketTooBig,put=PutAllowOutboundPacketTooBig))
+    VARIANT_BOOL AllowOutboundPacketTooBig;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    VARIANT_BOOL GetAllowOutboundDestinationUnreachable ( );
+    void PutAllowOutboundDestinationUnreachable (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowRedirect ( );
+    void PutAllowRedirect (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowInboundEchoRequest ( );
+    void PutAllowInboundEchoRequest (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowOutboundTimeExceeded ( );
+    void PutAllowOutboundTimeExceeded (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowOutboundParameterProblem ( );
+    void PutAllowOutboundParameterProblem (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowOutboundSourceQuench ( );
+    void PutAllowOutboundSourceQuench (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowInboundRouterRequest ( );
+    void PutAllowInboundRouterRequest (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowInboundTimestampRequest ( );
+    void PutAllowInboundTimestampRequest (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowInboundMaskRequest ( );
+    void PutAllowInboundMaskRequest (
+        VARIANT_BOOL allow );
+    VARIANT_BOOL GetAllowOutboundPacketTooBig ( );
+    void PutAllowOutboundPacketTooBig (
+        VARIANT_BOOL allow );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_AllowOutboundDestinationUnreachable (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowOutboundDestinationUnreachable (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowRedirect (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowRedirect (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowInboundEchoRequest (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowInboundEchoRequest (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowOutboundTimeExceeded (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowOutboundTimeExceeded (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowOutboundParameterProblem (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowOutboundParameterProblem (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowOutboundSourceQuench (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowOutboundSourceQuench (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowInboundRouterRequest (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowInboundRouterRequest (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowInboundTimestampRequest (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowInboundTimestampRequest (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowInboundMaskRequest (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowInboundMaskRequest (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+      virtual HRESULT __stdcall get_AllowOutboundPacketTooBig (
+        /*[out,retval]*/ VARIANT_BOOL * allow ) = 0;
+      virtual HRESULT __stdcall put_AllowOutboundPacketTooBig (
+        /*[in]*/ VARIANT_BOOL allow ) = 0;
+};
+
+enum NET_FW_IP_PROTOCOL_
+{
+    NET_FW_IP_PROTOCOL_TCP = 6,
+    NET_FW_IP_PROTOCOL_UDP = 17
+};
+
+struct __declspec(uuid("e0483ba0-47ff-4d9c-a6d6-7741d0b195f7"))
+INetFwOpenPort : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetName,put=PutName))
+    _bstr_t Name;
+    __declspec(property(get=GetIpVersion,put=PutIpVersion))
+    enum NET_FW_IP_VERSION_ IpVersion;
+    __declspec(property(get=GetProtocol,put=PutProtocol))
+    enum NET_FW_IP_PROTOCOL_ Protocol;
+    __declspec(property(get=GetPort,put=PutPort))
+    long Port;
+    __declspec(property(get=GetScope,put=PutScope))
+    enum NET_FW_SCOPE_ Scope;
+    __declspec(property(get=GetRemoteAddresses,put=PutRemoteAddresses))
+    _bstr_t RemoteAddresses;
+    __declspec(property(get=GetEnabled,put=PutEnabled))
+    VARIANT_BOOL Enabled;
+    __declspec(property(get=GetBuiltIn))
+    VARIANT_BOOL BuiltIn;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    _bstr_t GetName ( );
+    void PutName (
+        _bstr_t Name );
+    enum NET_FW_IP_VERSION_ GetIpVersion ( );
+    void PutIpVersion (
+        enum NET_FW_IP_VERSION_ IpVersion );
+    enum NET_FW_IP_PROTOCOL_ GetProtocol ( );
+    void PutProtocol (
+        enum NET_FW_IP_PROTOCOL_ ipProtocol );
+    long GetPort ( );
+    void PutPort (
+        long portNumber );
+    enum NET_FW_SCOPE_ GetScope ( );
+    void PutScope (
+        enum NET_FW_SCOPE_ Scope );
+    _bstr_t GetRemoteAddresses ( );
+    void PutRemoteAddresses (
+        _bstr_t remoteAddrs );
+    VARIANT_BOOL GetEnabled ( );
+    void PutEnabled (
+        VARIANT_BOOL Enabled );
+    VARIANT_BOOL GetBuiltIn ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Name (
+        /*[out,retval]*/ BSTR * Name ) = 0;
+      virtual HRESULT __stdcall put_Name (
+        /*[in]*/ BSTR Name ) = 0;
+      virtual HRESULT __stdcall get_IpVersion (
+        /*[out,retval]*/ enum NET_FW_IP_VERSION_ * IpVersion ) = 0;
+      virtual HRESULT __stdcall put_IpVersion (
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion ) = 0;
+      virtual HRESULT __stdcall get_Protocol (
+        /*[out,retval]*/ enum NET_FW_IP_PROTOCOL_ * ipProtocol ) = 0;
+      virtual HRESULT __stdcall put_Protocol (
+        /*[in]*/ enum NET_FW_IP_PROTOCOL_ ipProtocol ) = 0;
+      virtual HRESULT __stdcall get_Port (
+        /*[out,retval]*/ long * portNumber ) = 0;
+      virtual HRESULT __stdcall put_Port (
+        /*[in]*/ long portNumber ) = 0;
+      virtual HRESULT __stdcall get_Scope (
+        /*[out,retval]*/ enum NET_FW_SCOPE_ * Scope ) = 0;
+      virtual HRESULT __stdcall put_Scope (
+        /*[in]*/ enum NET_FW_SCOPE_ Scope ) = 0;
+      virtual HRESULT __stdcall get_RemoteAddresses (
+        /*[out,retval]*/ BSTR * remoteAddrs ) = 0;
+      virtual HRESULT __stdcall put_RemoteAddresses (
+        /*[in]*/ BSTR remoteAddrs ) = 0;
+      virtual HRESULT __stdcall get_Enabled (
+        /*[out,retval]*/ VARIANT_BOOL * Enabled ) = 0;
+      virtual HRESULT __stdcall put_Enabled (
+        /*[in]*/ VARIANT_BOOL Enabled ) = 0;
+      virtual HRESULT __stdcall get_BuiltIn (
+        /*[out,retval]*/ VARIANT_BOOL * BuiltIn ) = 0;
+};
+
+struct __declspec(uuid("c0e9d7fa-e07e-430a-b19a-090ce82d92e2"))
+INetFwOpenPorts : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetCount))
+    long Count;
+    __declspec(property(get=Get_NewEnum))
+    IUnknownPtr _NewEnum;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    long GetCount ( );
+    HRESULT Add (
+        struct INetFwOpenPort * Port );
+    HRESULT Remove (
+        long portNumber,
+        enum NET_FW_IP_PROTOCOL_ ipProtocol );
+    INetFwOpenPortPtr Item (
+        long portNumber,
+        enum NET_FW_IP_PROTOCOL_ ipProtocol );
+    IUnknownPtr Get_NewEnum ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Count (
+        /*[out,retval]*/ long * Count ) = 0;
+      virtual HRESULT __stdcall raw_Add (
+        /*[in]*/ struct INetFwOpenPort * Port ) = 0;
+      virtual HRESULT __stdcall raw_Remove (
+        /*[in]*/ long portNumber,
+        /*[in]*/ enum NET_FW_IP_PROTOCOL_ ipProtocol ) = 0;
+      virtual HRESULT __stdcall raw_Item (
+        /*[in]*/ long portNumber,
+        /*[in]*/ enum NET_FW_IP_PROTOCOL_ ipProtocol,
+        /*[out,retval]*/ struct INetFwOpenPort * * openPort ) = 0;
+      virtual HRESULT __stdcall get__NewEnum (
+        /*[out,retval]*/ IUnknown * * newEnum ) = 0;
+};
+
+enum NET_FW_SERVICE_TYPE_
+{
+    NET_FW_SERVICE_FILE_AND_PRINT = 0,
+    NET_FW_SERVICE_UPNP = 1,
+    NET_FW_SERVICE_REMOTE_DESKTOP = 2,
+    NET_FW_SERVICE_NONE = 3,
+    NET_FW_SERVICE_TYPE_MAX = 4
+};
+
+struct __declspec(uuid("79fd57c8-908e-4a36-9888-d5b3f0a444cf"))
+INetFwService : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetName))
+    _bstr_t Name;
+    __declspec(property(get=GetType))
+    enum NET_FW_SERVICE_TYPE_ Type;
+    __declspec(property(get=GetCustomized))
+    VARIANT_BOOL Customized;
+    __declspec(property(get=GetIpVersion,put=PutIpVersion))
+    enum NET_FW_IP_VERSION_ IpVersion;
+    __declspec(property(get=GetScope,put=PutScope))
+    enum NET_FW_SCOPE_ Scope;
+    __declspec(property(get=GetRemoteAddresses,put=PutRemoteAddresses))
+    _bstr_t RemoteAddresses;
+    __declspec(property(get=GetEnabled,put=PutEnabled))
+    VARIANT_BOOL Enabled;
+    __declspec(property(get=GetGloballyOpenPorts))
+    INetFwOpenPortsPtr GloballyOpenPorts;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    _bstr_t GetName ( );
+    enum NET_FW_SERVICE_TYPE_ GetType ( );
+    VARIANT_BOOL GetCustomized ( );
+    enum NET_FW_IP_VERSION_ GetIpVersion ( );
+    void PutIpVersion (
+        enum NET_FW_IP_VERSION_ IpVersion );
+    enum NET_FW_SCOPE_ GetScope ( );
+    void PutScope (
+        enum NET_FW_SCOPE_ Scope );
+    _bstr_t GetRemoteAddresses ( );
+    void PutRemoteAddresses (
+        _bstr_t remoteAddrs );
+    VARIANT_BOOL GetEnabled ( );
+    void PutEnabled (
+        VARIANT_BOOL Enabled );
+    INetFwOpenPortsPtr GetGloballyOpenPorts ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Name (
+        /*[out,retval]*/ BSTR * Name ) = 0;
+      virtual HRESULT __stdcall get_Type (
+        /*[out,retval]*/ enum NET_FW_SERVICE_TYPE_ * Type ) = 0;
+      virtual HRESULT __stdcall get_Customized (
+        /*[out,retval]*/ VARIANT_BOOL * Customized ) = 0;
+      virtual HRESULT __stdcall get_IpVersion (
+        /*[out,retval]*/ enum NET_FW_IP_VERSION_ * IpVersion ) = 0;
+      virtual HRESULT __stdcall put_IpVersion (
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion ) = 0;
+      virtual HRESULT __stdcall get_Scope (
+        /*[out,retval]*/ enum NET_FW_SCOPE_ * Scope ) = 0;
+      virtual HRESULT __stdcall put_Scope (
+        /*[in]*/ enum NET_FW_SCOPE_ Scope ) = 0;
+      virtual HRESULT __stdcall get_RemoteAddresses (
+        /*[out,retval]*/ BSTR * remoteAddrs ) = 0;
+      virtual HRESULT __stdcall put_RemoteAddresses (
+        /*[in]*/ BSTR remoteAddrs ) = 0;
+      virtual HRESULT __stdcall get_Enabled (
+        /*[out,retval]*/ VARIANT_BOOL * Enabled ) = 0;
+      virtual HRESULT __stdcall put_Enabled (
+        /*[in]*/ VARIANT_BOOL Enabled ) = 0;
+      virtual HRESULT __stdcall get_GloballyOpenPorts (
+        /*[out,retval]*/ struct INetFwOpenPorts * * openPorts ) = 0;
+};
+
+struct __declspec(uuid("79649bb4-903e-421b-94c9-79848e79f6ee"))
+INetFwServices : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetCount))
+    long Count;
+    __declspec(property(get=Get_NewEnum))
+    IUnknownPtr _NewEnum;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    long GetCount ( );
+    INetFwServicePtr Item (
+        enum NET_FW_SERVICE_TYPE_ svcType );
+    IUnknownPtr Get_NewEnum ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Count (
+        /*[out,retval]*/ long * Count ) = 0;
+      virtual HRESULT __stdcall raw_Item (
+        /*[in]*/ enum NET_FW_SERVICE_TYPE_ svcType,
+        /*[out,retval]*/ struct INetFwService * * service ) = 0;
+      virtual HRESULT __stdcall get__NewEnum (
+        /*[out,retval]*/ IUnknown * * newEnum ) = 0;
+};
+
+struct __declspec(uuid("b5e64ffa-c2c5-444e-a301-fb5e00018050"))
+INetFwAuthorizedApplication : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetName,put=PutName))
+    _bstr_t Name;
+    __declspec(property(get=GetProcessImageFileName,put=PutProcessImageFileName))
+    _bstr_t ProcessImageFileName;
+    __declspec(property(get=GetIpVersion,put=PutIpVersion))
+    enum NET_FW_IP_VERSION_ IpVersion;
+    __declspec(property(get=GetScope,put=PutScope))
+    enum NET_FW_SCOPE_ Scope;
+    __declspec(property(get=GetRemoteAddresses,put=PutRemoteAddresses))
+    _bstr_t RemoteAddresses;
+    __declspec(property(get=GetEnabled,put=PutEnabled))
+    VARIANT_BOOL Enabled;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    _bstr_t GetName ( );
+    void PutName (
+        _bstr_t Name );
+    _bstr_t GetProcessImageFileName ( );
+    void PutProcessImageFileName (
+        _bstr_t imageFileName );
+    enum NET_FW_IP_VERSION_ GetIpVersion ( );
+    void PutIpVersion (
+        enum NET_FW_IP_VERSION_ IpVersion );
+    enum NET_FW_SCOPE_ GetScope ( );
+    void PutScope (
+        enum NET_FW_SCOPE_ Scope );
+    _bstr_t GetRemoteAddresses ( );
+    void PutRemoteAddresses (
+        _bstr_t remoteAddrs );
+    VARIANT_BOOL GetEnabled ( );
+    void PutEnabled (
+        VARIANT_BOOL Enabled );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Name (
+        /*[out,retval]*/ BSTR * Name ) = 0;
+      virtual HRESULT __stdcall put_Name (
+        /*[in]*/ BSTR Name ) = 0;
+      virtual HRESULT __stdcall get_ProcessImageFileName (
+        /*[out,retval]*/ BSTR * imageFileName ) = 0;
+      virtual HRESULT __stdcall put_ProcessImageFileName (
+        /*[in]*/ BSTR imageFileName ) = 0;
+      virtual HRESULT __stdcall get_IpVersion (
+        /*[out,retval]*/ enum NET_FW_IP_VERSION_ * IpVersion ) = 0;
+      virtual HRESULT __stdcall put_IpVersion (
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion ) = 0;
+      virtual HRESULT __stdcall get_Scope (
+        /*[out,retval]*/ enum NET_FW_SCOPE_ * Scope ) = 0;
+      virtual HRESULT __stdcall put_Scope (
+        /*[in]*/ enum NET_FW_SCOPE_ Scope ) = 0;
+      virtual HRESULT __stdcall get_RemoteAddresses (
+        /*[out,retval]*/ BSTR * remoteAddrs ) = 0;
+      virtual HRESULT __stdcall put_RemoteAddresses (
+        /*[in]*/ BSTR remoteAddrs ) = 0;
+      virtual HRESULT __stdcall get_Enabled (
+        /*[out,retval]*/ VARIANT_BOOL * Enabled ) = 0;
+      virtual HRESULT __stdcall put_Enabled (
+        /*[in]*/ VARIANT_BOOL Enabled ) = 0;
+};
+
+struct __declspec(uuid("644efd52-ccf9-486c-97a2-39f352570b30"))
+INetFwAuthorizedApplications : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetCount))
+    long Count;
+    __declspec(property(get=Get_NewEnum))
+    IUnknownPtr _NewEnum;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    long GetCount ( );
+    HRESULT Add (
+        struct INetFwAuthorizedApplication * app );
+    HRESULT Remove (
+        _bstr_t imageFileName );
+    INetFwAuthorizedApplicationPtr Item (
+        _bstr_t imageFileName );
+    IUnknownPtr Get_NewEnum ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Count (
+        /*[out,retval]*/ long * Count ) = 0;
+      virtual HRESULT __stdcall raw_Add (
+        /*[in]*/ struct INetFwAuthorizedApplication * app ) = 0;
+      virtual HRESULT __stdcall raw_Remove (
+        /*[in]*/ BSTR imageFileName ) = 0;
+      virtual HRESULT __stdcall raw_Item (
+        /*[in]*/ BSTR imageFileName,
+        /*[out,retval]*/ struct INetFwAuthorizedApplication * * app ) = 0;
+      virtual HRESULT __stdcall get__NewEnum (
+        /*[out,retval]*/ IUnknown * * newEnum ) = 0;
+};
+
+enum NET_FW_PROFILE_TYPE_
+{
+    NET_FW_PROFILE_DOMAIN = 0,
+    NET_FW_PROFILE_STANDARD = 1,
+    NET_FW_PROFILE_CURRENT = 2,
+    NET_FW_PROFILE_TYPE_MAX = 3
+};
+
+struct __declspec(uuid("174a0dda-e9f9-449d-993b-21ab667ca456"))
+INetFwProfile : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetType))
+    enum NET_FW_PROFILE_TYPE_ Type;
+    __declspec(property(get=GetFirewallEnabled,put=PutFirewallEnabled))
+    VARIANT_BOOL FirewallEnabled;
+    __declspec(property(get=GetExceptionsNotAllowed,put=PutExceptionsNotAllowed))
+    VARIANT_BOOL ExceptionsNotAllowed;
+    __declspec(property(get=GetNotificationsDisabled,put=PutNotificationsDisabled))
+    VARIANT_BOOL NotificationsDisabled;
+    __declspec(property(get=GetUnicastResponsesToMulticastBroadcastDisabled,put=PutUnicastResponsesToMulticastBroadcastDisabled))
+    VARIANT_BOOL UnicastResponsesToMulticastBroadcastDisabled;
+    __declspec(property(get=GetRemoteAdminSettings))
+    INetFwRemoteAdminSettingsPtr RemoteAdminSettings;
+    __declspec(property(get=GetIcmpSettings))
+    INetFwIcmpSettingsPtr IcmpSettings;
+    __declspec(property(get=GetGloballyOpenPorts))
+    INetFwOpenPortsPtr GloballyOpenPorts;
+    __declspec(property(get=GetServices))
+    INetFwServicesPtr Services;
+    __declspec(property(get=GetAuthorizedApplications))
+    INetFwAuthorizedApplicationsPtr AuthorizedApplications;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    enum NET_FW_PROFILE_TYPE_ GetType ( );
+    VARIANT_BOOL GetFirewallEnabled ( );
+    void PutFirewallEnabled (
+        VARIANT_BOOL Enabled );
+    VARIANT_BOOL GetExceptionsNotAllowed ( );
+    void PutExceptionsNotAllowed (
+        VARIANT_BOOL notAllowed );
+    VARIANT_BOOL GetNotificationsDisabled ( );
+    void PutNotificationsDisabled (
+        VARIANT_BOOL disabled );
+    VARIANT_BOOL GetUnicastResponsesToMulticastBroadcastDisabled ( );
+    void PutUnicastResponsesToMulticastBroadcastDisabled (
+        VARIANT_BOOL disabled );
+    INetFwRemoteAdminSettingsPtr GetRemoteAdminSettings ( );
+    INetFwIcmpSettingsPtr GetIcmpSettings ( );
+    INetFwOpenPortsPtr GetGloballyOpenPorts ( );
+    INetFwServicesPtr GetServices ( );
+    INetFwAuthorizedApplicationsPtr GetAuthorizedApplications ( );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_Type (
+        /*[out,retval]*/ enum NET_FW_PROFILE_TYPE_ * Type ) = 0;
+      virtual HRESULT __stdcall get_FirewallEnabled (
+        /*[out,retval]*/ VARIANT_BOOL * Enabled ) = 0;
+      virtual HRESULT __stdcall put_FirewallEnabled (
+        /*[in]*/ VARIANT_BOOL Enabled ) = 0;
+      virtual HRESULT __stdcall get_ExceptionsNotAllowed (
+        /*[out,retval]*/ VARIANT_BOOL * notAllowed ) = 0;
+      virtual HRESULT __stdcall put_ExceptionsNotAllowed (
+        /*[in]*/ VARIANT_BOOL notAllowed ) = 0;
+      virtual HRESULT __stdcall get_NotificationsDisabled (
+        /*[out,retval]*/ VARIANT_BOOL * disabled ) = 0;
+      virtual HRESULT __stdcall put_NotificationsDisabled (
+        /*[in]*/ VARIANT_BOOL disabled ) = 0;
+      virtual HRESULT __stdcall get_UnicastResponsesToMulticastBroadcastDisabled (
+        /*[out,retval]*/ VARIANT_BOOL * disabled ) = 0;
+      virtual HRESULT __stdcall put_UnicastResponsesToMulticastBroadcastDisabled (
+        /*[in]*/ VARIANT_BOOL disabled ) = 0;
+      virtual HRESULT __stdcall get_RemoteAdminSettings (
+        /*[out,retval]*/ struct INetFwRemoteAdminSettings * * RemoteAdminSettings ) = 0;
+      virtual HRESULT __stdcall get_IcmpSettings (
+        /*[out,retval]*/ struct INetFwIcmpSettings * * IcmpSettings ) = 0;
+      virtual HRESULT __stdcall get_GloballyOpenPorts (
+        /*[out,retval]*/ struct INetFwOpenPorts * * openPorts ) = 0;
+      virtual HRESULT __stdcall get_Services (
+        /*[out,retval]*/ struct INetFwServices * * Services ) = 0;
+      virtual HRESULT __stdcall get_AuthorizedApplications (
+        /*[out,retval]*/ struct INetFwAuthorizedApplications * * apps ) = 0;
+};
+
+struct __declspec(uuid("d46d2478-9ac9-4008-9dc7-5563ce5536cc"))
+INetFwPolicy : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetCurrentProfile))
+    INetFwProfilePtr CurrentProfile;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    INetFwProfilePtr GetCurrentProfile ( );
+    INetFwProfilePtr GetProfileByType (
+        enum NET_FW_PROFILE_TYPE_ profileType );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_CurrentProfile (
+        /*[out,retval]*/ struct INetFwProfile * * profile ) = 0;
+      virtual HRESULT __stdcall raw_GetProfileByType (
+        /*[in]*/ enum NET_FW_PROFILE_TYPE_ profileType,
+        /*[out,retval]*/ struct INetFwProfile * * profile ) = 0;
+};
+
+struct __declspec(uuid("f7898af5-cac4-4632-a2ec-da06e5111af2"))
+INetFwMgr : IDispatch
+{
+    //
+    // Property data
+    //
+
+    __declspec(property(get=GetLocalPolicy))
+    INetFwPolicyPtr LocalPolicy;
+    __declspec(property(get=GetCurrentProfileType))
+    enum NET_FW_PROFILE_TYPE_ CurrentProfileType;
+
+    //
+    // Wrapper methods for error-handling
+    //
+
+    INetFwPolicyPtr GetLocalPolicy ( );
+    enum NET_FW_PROFILE_TYPE_ GetCurrentProfileType ( );
+    HRESULT RestoreDefaults ( );
+    HRESULT IsPortAllowed (
+        _bstr_t imageFileName,
+        enum NET_FW_IP_VERSION_ IpVersion,
+        long portNumber,
+        _bstr_t localAddress,
+        enum NET_FW_IP_PROTOCOL_ ipProtocol,
+        VARIANT * allowed,
+        VARIANT * restricted );
+    HRESULT IsIcmpTypeAllowed (
+        enum NET_FW_IP_VERSION_ IpVersion,
+        _bstr_t localAddress,
+        unsigned char Type,
+        VARIANT * allowed,
+        VARIANT * restricted );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall get_LocalPolicy (
+        /*[out,retval]*/ struct INetFwPolicy * * LocalPolicy ) = 0;
+      virtual HRESULT __stdcall get_CurrentProfileType (
+        /*[out,retval]*/ enum NET_FW_PROFILE_TYPE_ * profileType ) = 0;
+      virtual HRESULT __stdcall raw_RestoreDefaults ( ) = 0;
+      virtual HRESULT __stdcall raw_IsPortAllowed (
+        /*[in]*/ BSTR imageFileName,
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion,
+        /*[in]*/ long portNumber,
+        /*[in]*/ BSTR localAddress,
+        /*[in]*/ enum NET_FW_IP_PROTOCOL_ ipProtocol,
+        /*[out]*/ VARIANT * allowed,
+        /*[out]*/ VARIANT * restricted ) = 0;
+      virtual HRESULT __stdcall raw_IsIcmpTypeAllowed (
+        /*[in]*/ enum NET_FW_IP_VERSION_ IpVersion,
+        /*[in]*/ BSTR localAddress,
+        /*[in]*/ unsigned char Type,
+        /*[out]*/ VARIANT * allowed,
+        /*[out]*/ VARIANT * restricted ) = 0;
+};
+
+struct __declspec(uuid("4fbe7fe9-4ad1-4d70-bb77-66963016fd09"))
+INetFwMgrPrivate : INetFwMgr
+{
+    //
+    // Wrapper methods for error-handling
+    //
+
+    INetFwPolicyPtr GetScratchPolicy (
+        _bstr_t policyKeyName );
+
+    //
+    // Raw methods provided by interface
+    //
+
+      virtual HRESULT __stdcall raw_GetScratchPolicy (
+        /*[in]*/ BSTR policyKeyName,
+        /*[out,retval]*/ struct INetFwPolicy * * scratchPolicy ) = 0;
+};
+
+//
+// Wrapper method implementations
+//
+
+#include "c:\programming\hyperbike\installer\nsisfirewall\nsisfirewall\release\netfw.tli"
+
+} // namespace NetFwTypeLib
+
+#pragma pack(pop)

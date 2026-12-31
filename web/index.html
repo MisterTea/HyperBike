@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HyperBike</title>
+  <link rel="icon" type="image/png" href="/assets/bike/moto_wheel_front.png" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Compact utility bar placed in the open sky strip above the top-right gauge (y=10..42) -->
+  <div id="top-bar">
+    <div id="live-pill">
+      <span class="live-dot"></span>
+      <span id="live-text">CONNECTING...</span>
+    </div>
+    <button id="btn-driver" class="pill-btn" title="Swap Driver [V]">RIDER: CYBER</button>
+    <button id="btn-bike" class="pill-btn" title="Swap Bike [B]">BIKE: PLASMA</button>
+    <button id="btn-weather" class="icon-btn" title="Cycle Weather [G]">🌪️</button>
+    <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔇</button>
+    <button id="btn-touch" class="icon-btn" title="Toggle Touch Controls">🎮</button>
+    <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+      </svg>
+    </button>
+    <button id="btn-help" class="icon-btn" title="Show Controls">?</button>
+  </div>
+
+  <!-- Spectate camera button when spectating -->
+  <div id="spectate-banner" class="hidden">
+    <button id="btn-next-cam">NEXT RIDER ▸</button>
+  </div>
+
+  <!-- Intermission / Race Results Banner -->
+  <div id="intermission-banner" class="hidden">
+    <div class="intermission-badge" id="intermission-badge">CHECKERED FLAG</div>
+    <div class="intermission-title" id="intermission-title">RACE COMPLETE</div>
+    <div class="intermission-sub" id="intermission-sub">Next race starting in 4s...</div>
+    <div class="intermission-progress-track">
+      <div class="intermission-progress-fill" id="intermission-bar"></div>
+    </div>
+    <div class="podium-list" id="podium-list"></div>
+  </div>
+
+  <!-- New-Player-Experience Interactive Controls Checklist -->
+  <div id="npe-controls" class="hidden">
+    <div class="npe-header">
+      <span>PRESS EACH CONTROL TO DISMISS</span>
+      <span id="npe-progress">0 / 8</span>
+    </div>
+    <div class="npe-grid" id="npe-grid"></div>
+  </div>
+
+  <!-- Multi-touch Mobile Controls Overlay -->
+  <div id="touch-controls" class="hidden">
+    <div class="touch-left">
+      <button class="tbtn tbtn-dpad tbtn-up" data-action="laneUp">UP</button>
+      <div class="touch-mid-row">
+        <button class="tbtn tbtn-dpad tbtn-left" data-action="leanBack">&lt;</button>
+        <button class="tbtn tbtn-dpad tbtn-right" data-action="leanFwd">&gt;</button>
+      </div>
+      <button class="tbtn tbtn-dpad tbtn-down" data-action="laneDown">DN</button>
+    </div>
+    <div class="touch-right">
+      <div class="touch-right-top">
+        <button class="tbtn tbtn-stunt" data-action="stunt">STUNT</button>
+        <button class="tbtn tbtn-turbo" data-action="turbo">TURBO</button>
+      </div>
+      <div class="touch-right-bot">
+        <button class="tbtn tbtn-rew" id="btn-touch-rew">REW</button>
+        <button class="tbtn tbtn-brake" data-action="brake">BRK</button>
+        <button class="tbtn tbtn-gas" data-action="gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

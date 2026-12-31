@@ -1,0 +1,34 @@
+# Secrets & local environment
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+*.pyc
+
+# Node / Cloudflare / Web build outputs
+node_modules/
+.wrangler/
+web/dist/
+
+# Godot caches, local exports, and test evidence videos
+Godot/.godot/
+Godot/evidence/
+Godot/web_build/
+Godot/cloudflare_pages/
+
+# Original C++ build outputs, archives, and Visual Studio caches
+HyperBike/Replay.out
+HyperBike/build_macos/
+HyperBike/out/
+HyperBike/HyperBike.zip
+*.sdf
+*.suo
+*.user
+*.ncb
+*.ipch
