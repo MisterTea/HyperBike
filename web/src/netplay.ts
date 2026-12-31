@@ -22,6 +22,7 @@ export interface NetCallbacks {
   onRemoteInput: (peerId: number, input: ControlInput) => void;
   onSnapshot: (raceTime: number, riders: RaceSnapshotRider[], finishCountdown?: number) => void;
   onCrownUpdated?: (crownPeerId: number, crownWins: number) => void;
+  onPeerRenamed?: (peerId: number, name: string, players: NetPlayerInfo[]) => void;
 }
 
 export class NetplayClient {
@@ -45,6 +46,10 @@ export class NetplayClient {
   public rttMs = 65;
   private pingIntervalId: number | null = null;
   public players: NetPlayerInfo[] = [];
+  public roomCode = "GLOBAL";
+  private baseRoomCode = "GLOBAL";
+  private overflowIndex = 1;
+  private overflowing = false;
 
   constructor(cb: NetCallbacks) {
     this.cb = cb;
@@ -75,8 +80,16 @@ export class NetplayClient {
     }
   }
 
-  public async connect(): Promise<void> {
+  public async connect(explicitRoom?: string): Promise<void> {
     this.cb.onStatus("CONNECTING...", false);
+    if (explicitRoom !== undefined) {
+      const clean = explicitRoom.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      this.baseRoomCode = clean || "GLOBAL";
+      this.overflowIndex = 1;
+    }
+    this.roomCode =
+      this.overflowIndex === 1 ? this.baseRoomCode : `${this.baseRoomCode.slice(0, 6)}${this.overflowIndex}`;
+    this.overflowing = false;
 
     // Fetch Cloudflare Realtime TURN credentials in parallel so WebSocket room join is instant even with 10+ simultaneous tabs!
     this.iceReady = Promise.race([
@@ -85,7 +98,7 @@ export class NetplayClient {
     ]);
 
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${proto}//${window.location.host}/signal?room=GLOBAL`;
+    const wsUrl = `${proto}//${window.location.host}/signal?room=${encodeURIComponent(this.roomCode)}`;
 
     try {
       const ws = new WebSocket(wsUrl);
@@ -95,7 +108,7 @@ export class NetplayClient {
         this.connected = true;
         this.sendWS({
           type: "join_auto",
-          room: "GLOBAL",
+          room: this.roomCode,
           name: this.myName,
           session_id: this.sessionId,
           max_players: 100,
@@ -125,7 +138,9 @@ export class NetplayClient {
           this.pingIntervalId = null;
         }
         this.closeAllPeers();
-        this.cb.onStatus("100 RIDERS", false);
+        if (!this.overflowing) {
+          this.cb.onStatus("100 RIDERS", false);
+        }
       };
 
       ws.onerror = () => {
@@ -134,6 +149,13 @@ export class NetplayClient {
     } catch {
       this.cb.onStatus("100 RIDERS", false);
     }
+  }
+
+  public sendRename(newName: string): void {
+    const clean = newName.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, "").slice(0, 14);
+    if (!clean) return;
+    this.myName = clean;
+    this.sendWS({ type: "rename", name: clean });
   }
 
   private sendWS(obj: Record<string, unknown>): void {
@@ -236,6 +258,27 @@ export class NetplayClient {
 
   private handleWSMessage(msg: Record<string, unknown>): void {
     const type = String(msg.type || "");
+    if (type === "room_full" || (type === "error" && String(msg.message || "").includes("is full"))) {
+      // Automatically spill over beyond 100 players into GLOBAL2, GLOBAL3, ... so nobody ever hits a full room!
+      if (this.overflowIndex < 20) {
+        this.overflowing = true;
+        this.overflowIndex += 1;
+        try {
+          this.ws?.close();
+        } catch {}
+        this.ws = null;
+        void this.connect();
+      }
+      return;
+    }
+    if (type === "peer_renamed") {
+      const pid = Number(msg.peer_id || 0);
+      const newName = String(msg.name || "");
+      this.players = (msg.players as NetPlayerInfo[]) || this.players;
+      if (pid === this.peerId && newName) this.myName = newName;
+      this.cb.onPeerRenamed?.(pid, newName, this.players);
+      return;
+    }
     if (type === "joined") {
       this.peerId = Number(msg.peer_id || 0);
       if (typeof msg.your_name === "string" && msg.your_name.length > 0) {

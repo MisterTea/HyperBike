@@ -511,7 +511,12 @@ export class RaceRoom extends DurableObject<Env> {
       }
 
       if (active.length >= meta.maxPlayers) {
-        this.sendJSON(ws, { type: "error", message: `Room ${meta.code} is full (${meta.maxPlayers})` });
+        this.sendJSON(ws, {
+          type: "room_full",
+          room: meta.code,
+          max_players: meta.maxPlayers,
+          message: `Room ${meta.code} is full (${meta.maxPlayers})`,
+        });
         return;
       }
 
@@ -777,6 +782,23 @@ export class RaceRoom extends DurableObject<Env> {
         crown_peer_id: crown.crownPeerId,
         crown_wins: crown.crownWins,
         players: roster,
+      });
+    } else if (type === "rename") {
+      const att = ws.deserializeAttachment() as PeerAttachment | null;
+      if (!att || att.peerId <= 0) return;
+      const clean = String(msg.name || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9 _-]/g, "")
+        .slice(0, 14);
+      if (!clean) return;
+      att.name = clean;
+      ws.serializeAttachment(att);
+      this.broadcast({
+        type: "peer_renamed",
+        peer_id: att.peerId,
+        name: clean,
+        players: this.getRoster(),
       });
     }
   }

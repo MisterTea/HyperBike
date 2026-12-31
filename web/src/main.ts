@@ -216,10 +216,15 @@ export class HyperBikeApp {
   private topBarBottomPx = 38;
   private liveDot = document.querySelector(".live-dot") as HTMLElement;
   private liveText = document.getElementById("live-text")!;
+  private nameBtn = document.getElementById("btn-name") as HTMLButtonElement | null;
   private driverBtn = document.getElementById("btn-driver") as HTMLButtonElement;
   private bikeBtn = document.getElementById("btn-bike") as HTMLButtonElement;
   private weatherBtn = document.getElementById("btn-weather") as HTMLButtonElement;
   private fullscreenBtn = document.getElementById("btn-fullscreen") as HTMLButtonElement;
+  private shareResultBtn = document.getElementById("btn-share-result") as HTMLButtonElement | null;
+  private forceMuted = false;
+  private autoUnmuteArmed = true;
+  private roomParam: string | undefined = undefined;
   private spectateBanner = document.getElementById("spectate-banner")!;
   private intermissionBanner = document.getElementById("intermission-banner")!;
   private intermissionBadge = document.getElementById("intermission-badge")!;
@@ -285,6 +290,13 @@ export class HyperBikeApp {
     }
     const offlineParam = params.get("offline") === "1" || this.genDifficulty !== null;
     this.autopilot = params.get("autopilot") === "1";
+    this.roomParam = (params.get("room") || "").trim() || undefined;
+    this.forceMuted = params.get("mute") === "1";
+    try {
+      if (this.forceMuted || localStorage.getItem("hb_muted") === "1") {
+        this.autoUnmuteArmed = false;
+      }
+    } catch {}
     const ridersParam = parseInt(params.get("riders") || "", 10);
     const hasExplicitRiders = Number.isFinite(ridersParam);
     const configuredRiders = hasExplicitRiders
@@ -357,6 +369,15 @@ export class HyperBikeApp {
       onCrownUpdated: (crownPeerId, crownWins) => {
         this.syncCrownToRiders(crownPeerId, crownWins);
       },
+      onPeerRenamed: (peerId, newName) => {
+        const slot = this.peerToSlot.get(peerId);
+        if (slot !== undefined && this.riders[slot] && newName) {
+          this.riders[slot].name = newName;
+        }
+        if (peerId === this.net.peerId && newName) {
+          this.syncNameButtonLabel();
+        }
+      },
     });
 
     this.bindUI();
@@ -383,8 +404,13 @@ export class HyperBikeApp {
     this.randomNames = names;
     this.track = track;
     this.landscape = await loadLandscape(TRACK_LIST[track.index].landscape);
+    let savedName = "";
+    try {
+      savedName = (localStorage.getItem("hb_player_name") || "").trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, "").slice(0, 14);
+    } catch {}
     this.net.myName =
-      names.length > 0 ? names[Math.floor(Math.random() * names.length)] : "CURTIS";
+      savedName || (names.length > 0 ? names[Math.floor(Math.random() * names.length)] : "CURTIS");
+    this.syncNameButtonLabel();
 
     const defaultSlot = riderCount === 20 ? 10 : Math.floor(riderCount / 2);
 
@@ -399,7 +425,7 @@ export class HyperBikeApp {
       this.liveText.textContent = `LOCAL · ${riderCount} RIDERS`;
     } else {
       // Connect to live room FIRST (with a 950ms fallback timeout) so online players get the single authoritative persistent 100-rider roster from frame 1 without a double-start reset!
-      this.net.connect();
+      this.net.connect(this.roomParam);
       const deadline = performance.now() + 950;
       while (this.riders.length === 0 && performance.now() < deadline) {
         await new Promise((r) => setTimeout(r, 40));
@@ -966,9 +992,75 @@ export class HyperBikeApp {
 
     const btnMute = document.getElementById("btn-mute")!;
     btnMute.addEventListener("click", () => {
+      this.autoUnmuteArmed = false;
       const muted = this.sound.toggleMute();
       btnMute.textContent = muted ? "🔇" : "🔊";
+      try {
+        localStorage.setItem("hb_muted", muted ? "1" : "0");
+      } catch {}
     });
+
+    // Auto-unmute on first gameplay keypress/tap so social-media players immediately hear the engine & SFX
+    const tryAutoUnmute = (ev: Event) => {
+      if (!this.autoUnmuteArmed || this.forceMuted) return;
+      const target = ev.target as HTMLElement | null;
+      if (target && target.closest("#btn-mute")) return;
+      this.autoUnmuteArmed = false;
+      if (this.sound.isMuted()) {
+        this.sound.setMuted(false);
+        btnMute.textContent = "🔊";
+      }
+    };
+    window.addEventListener("keydown", tryAutoUnmute, { passive: true });
+    window.addEventListener("pointerdown", tryAutoUnmute, { passive: true });
+
+    if (this.nameBtn) {
+      this.nameBtn.addEventListener("click", () => {
+        const current = this.net.myName || "RIDER";
+        const entered = window.prompt("Enter your rider name (max 14 chars):", current);
+        if (entered !== null) {
+          const clean = entered.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, "").slice(0, 14);
+          if (clean) {
+            this.net.sendRename(clean);
+            try {
+              localStorage.setItem("hb_player_name", clean);
+            } catch {}
+            const me = this.riders[this.mySlot];
+            if (me && !this.spectating) me.name = clean;
+            this.syncNameButtonLabel();
+          }
+        }
+        this.nameBtn?.blur();
+      });
+    }
+
+    if (this.shareResultBtn) {
+      this.shareResultBtn.addEventListener("click", async () => {
+        const me = this.riders[this.mySlot];
+        const rank = Math.max(1, Math.min(this.riders.length || 100, me?.rank || 1));
+        const total = this.riders.length || 100;
+        const trackName = this.track?.name || "HyperBike";
+        const medal = rank === 1 ? "🏆" : rank <= 3 ? "🥇" : "🏁";
+        const shareText = `${medal} Finished ${formatOrdinalPlace(rank)} / ${total} on ${trackName} in HyperBike! Play live 100-player motocross: https://hyperbike-game.pages.dev`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: "HyperBike", text: shareText, url: "https://hyperbike-game.pages.dev" });
+          } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(shareText);
+          }
+          if (this.shareResultBtn) {
+            this.shareResultBtn.textContent = "COPIED TO CLIPBOARD! ✓";
+            this.shareResultBtn.classList.add("copied");
+            window.setTimeout(() => {
+              if (this.shareResultBtn) {
+                this.shareResultBtn.textContent = "SHARE RESULT";
+                this.shareResultBtn.classList.remove("copied");
+              }
+            }, 2200);
+          }
+        } catch {}
+      });
+    }
 
     const btnTouch = document.getElementById("btn-touch")!;
     btnTouch.classList.toggle("active", this.isTouch);
@@ -1153,6 +1245,13 @@ export class HyperBikeApp {
       this.spawnPopup(me, `WEATHER: ${labels[next]}`, "#7dd3fc");
     }
     this.refreshTelemetryDataset();
+  }
+
+  private syncNameButtonLabel(): void {
+    if (!this.nameBtn) return;
+    const label = (this.net?.myName || "RIDER").slice(0, 10);
+    this.nameBtn.textContent = `✎ ${label}`;
+    this.nameBtn.title = `Rider Name: ${this.net?.myName || "RIDER"} (click to rename)`;
   }
 
   public cycleBikeSkin(nextIndex?: number): void {

@@ -1,0 +1,17 @@
+{
+  "name": "HyperBike — 100-Player Live Motocross",
+  "short_name": "HyperBike",
+  "description": "Race 100 bikes live in your browser with stunts, turbo takedowns, dynamic weather, and physics ragdolls.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d1522",
+  "theme_color": "#0d1522",
+  "icons": [
+    {
+      "src": "/assets/bike/moto_wheel_front.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
