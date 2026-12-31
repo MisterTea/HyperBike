@@ -306,9 +306,9 @@ export class SoundEngine {
     );
 
     if (this.engineSampleSrc && this.engineSampleGain) {
-      const sampleRate = Math.max(0.62, Math.min(1.9, 0.68 + gear * 0.11 + gearFrac * 0.42 + (turboActive ? 0.22 : 0)));
+      const sampleRate = Math.max(0.82, Math.min(2.35, 0.86 + gear * 0.17 + gearFrac * 0.56 + (turboActive ? 0.28 : 0)));
       this.engineSampleSrc.playbackRate.setTargetAtTime(sampleRate, now, 0.045);
-      const sampleVol = turboActive ? 0.18 : throttle !== 0 ? 0.14 : 0.065;
+      const sampleVol = turboActive ? 0.20 : throttle !== 0 ? 0.16 : 0.075;
       this.engineSampleGain.gain.setTargetAtTime(sampleVol, now, 0.05);
     }
 
