@@ -417,11 +417,15 @@ export function renderFrame(
 
   // 2. Background parallax layers from Landscape.dat (culled strictly to visible screen!)
   drawLandscapeLayers(ctx, landscape.bgLayers, cam, startW, viewW, viewTop, logicalW, logicalH);
-  // 2b. AAA Biome Atmospheric Lighting + Weather Sky Grading & Distant Rain Curtain
+  // 2b. AAA Biome Atmospheric Lighting (God-Rays, Depth Haze, Lightning Bolts) + Distant Weather Curtain
   const weather: WeatherType = hud.weather || "dust";
-  drawAtmosphericLighting(ctx, landscape.name, logicalW, logicalH, hud.comparisonTick, weather, hud.lightningAlpha || 0);
+  drawAtmosphericLighting(ctx, landscape.name, cam, logicalW, logicalH, hud.comparisonTick, weather, hud.lightningAlpha || 0);
   if (weather === "rain" || weather === "storm") {
     drawRainCurtainLayer(ctx, cam, logicalW, logicalH, hud.comparisonTick, 0, weather === "storm");
+  } else if (weather === "snow") {
+    drawSnowCurtainLayer(ctx, cam, logicalW, logicalH, hud.comparisonTick, 0);
+  } else if (weather === "fog" && sprites.atlas) {
+    drawFogBankLayer(ctx, sprites.atlas, cam, logicalW, logicalH, hud.comparisonTick, true);
   }
   const t1 = perf ? performance.now() : 0;
 
@@ -888,69 +892,257 @@ function drawParticles(
   ctx.globalAlpha = 1.0;
 }
 
+function drawForkedLightningBolt(
+  ctx: CanvasRenderingContext2D,
+  logicalW: number,
+  logicalH: number,
+  tick: number,
+  lightningAlpha: number
+): void {
+  if (lightningAlpha < 0.18) return;
+  // Seed changes slowly per flash cluster so the bolt holds its jagged shape during the brief flash
+  const seed = Math.floor(tick / 14);
+  const h = Math.imul(seed * 2654435761 + 97, 2246822519) >>> 0;
+  const startX = logicalW * (0.18 + ((h % 640) / 1000));
+  const endY = logicalH * (0.44 + (((h >>> 8) % 180) / 1000));
+  const segs = 10;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const pts: Array<{ x: number; y: number }> = [{ x: startX, y: -10 }];
+  let cx = startX;
+  for (let i = 1; i <= segs; i++) {
+    const sh = Math.imul((seed * 31 + i) * 374761393, 668265263) >>> 0;
+    const jitter = (((sh % 200) / 100) - 1.0) * 34;
+    cx += jitter;
+    pts.push({ x: cx, y: (endY * i) / segs });
+  }
+
+  // Draw outer cyan-blue electric glow, then crisp white core
+  const drawBoltPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    // 2 jagged fork branches
+    for (let b = 0; b < 2; b++) {
+      const idx = 3 + b * 3;
+      const origin = pts[idx];
+      const dir = ((h >>> (16 + b)) & 1) ? 1 : -1;
+      ctx.moveTo(origin.x, origin.y);
+      ctx.lineTo(origin.x + dir * (28 + b * 14), origin.y + 34);
+      ctx.lineTo(origin.x + dir * (54 + b * 18), origin.y + 68);
+    }
+  };
+
+  drawBoltPath();
+  ctx.strokeStyle = `rgba(120, 200, 255, ${(lightningAlpha * 0.55).toFixed(3)})`;
+  ctx.lineWidth = 7.5;
+  ctx.stroke();
+
+  drawBoltPath();
+  ctx.strokeStyle = `rgba(242, 250, 255, ${(lightningAlpha * 0.95).toFixed(3)})`;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawAtmosphericLighting(
   ctx: CanvasRenderingContext2D,
   landscapeName: string,
+  cam: CameraState,
   logicalW: number,
   logicalH: number,
   tick: number,
   weather: WeatherType = "dust",
   lightningAlpha = 0
 ): void {
-  // Overcast storm sky mood grading in RAIN / STORM
+  // 1. Weather-driven sky atmosphere & storm cloud canopy grading
   if (weather === "rain" || weather === "storm") {
     ctx.save();
-    ctx.fillStyle = weather === "storm" ? "rgba(10, 18, 34, 0.36)" : "rgba(14, 24, 42, 0.22)";
-    ctx.fillRect(0, 0, logicalW, logicalH * 0.72);
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, logicalH * 0.78);
+    if (weather === "storm") {
+      skyGrad.addColorStop(0, "rgba(6, 12, 26, 0.58)");
+      skyGrad.addColorStop(0.55, "rgba(12, 22, 40, 0.36)");
+      skyGrad.addColorStop(1, "rgba(18, 30, 50, 0.08)");
+    } else {
+      skyGrad.addColorStop(0, "rgba(12, 22, 40, 0.34)");
+      skyGrad.addColorStop(0.6, "rgba(18, 32, 54, 0.20)");
+      skyGrad.addColorStop(1, "rgba(24, 38, 60, 0.04)");
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.78);
+
     if (lightningAlpha > 0.01) {
       ctx.fillStyle = `rgba(215, 238, 255, ${(lightningAlpha * 0.42).toFixed(3)})`;
       ctx.fillRect(0, 0, logicalW, logicalH);
+      drawForkedLightningBolt(ctx, logicalW, logicalH, tick, lightningAlpha);
     }
+    ctx.restore();
+  } else if (weather === "fog") {
+    ctx.save();
+    const fogSky = ctx.createLinearGradient(0, 0, 0, logicalH * 0.8);
+    fogSky.addColorStop(0, "rgba(176, 198, 214, 0.26)");
+    fogSky.addColorStop(0.6, "rgba(206, 222, 232, 0.34)");
+    fogSky.addColorStop(1, "rgba(218, 230, 238, 0.08)");
+    ctx.fillStyle = fogSky;
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.8);
+    ctx.restore();
+  } else if (weather === "snow") {
+    ctx.save();
+    const snowSky = ctx.createLinearGradient(0, 0, 0, logicalH * 0.76);
+    snowSky.addColorStop(0, "rgba(130, 172, 215, 0.22)");
+    snowSky.addColorStop(0.65, "rgba(196, 222, 245, 0.16)");
+    snowSky.addColorStop(1, "rgba(210, 232, 250, 0.03)");
+    ctx.fillStyle = snowSky;
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.76);
+    ctx.restore();
+  } else if (weather === "dust") {
+    ctx.save();
+    const dustSky = ctx.createLinearGradient(0, 0, 0, logicalH * 0.78);
+    dustSky.addColorStop(0, "rgba(180, 118, 56, 0.10)");
+    dustSky.addColorStop(0.6, "rgba(218, 152, 82, 0.18)");
+    dustSky.addColorStop(1, "rgba(232, 174, 104, 0.05)");
+    ctx.fillStyle = dustSky;
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.78);
     ctx.restore();
   }
 
+  // 2. Biome sun halo + Volumetric Diagonal God-Rays / Floodlight Cones
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  const sunDim = weather === "storm" ? 0.32 : weather === "rain" ? 0.52 : 1.0;
+  const sunDim =
+    weather === "storm"
+      ? 0.25
+      : weather === "rain"
+        ? 0.44
+        : weather === "fog"
+          ? 0.38
+          : weather === "snow"
+            ? 0.58
+            : weather === "clear"
+              ? 1.15
+              : 0.92;
+  const rayParallax = fposmod(-cam.bgX * 0.045, logicalW * 0.35);
+
   if (landscapeName === "motocross1") {
-    // Warm Mediterranean sun halo + subtle diagonal volumetric sunbeams from upper-right
+    // Warm Mediterranean sun halo + breathing diagonal volumetric sunbeams
     const sunX = logicalW * 0.78;
     const sunY = logicalH * 0.14;
-    const rg = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, logicalW * 0.34);
-    rg.addColorStop(0, `rgba(255, 250, 225, ${(0.24 * sunDim).toFixed(3)})`);
-    rg.addColorStop(0.35, `rgba(255, 232, 175, ${(0.10 * sunDim).toFixed(3)})`);
+    const rg = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, logicalW * 0.38);
+    rg.addColorStop(0, `rgba(255, 250, 225, ${(0.28 * sunDim).toFixed(3)})`);
+    rg.addColorStop(0.35, `rgba(255, 232, 175, ${(0.12 * sunDim).toFixed(3)})`);
     rg.addColorStop(1, "rgba(255, 220, 150, 0)");
     ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, logicalW, logicalH * 0.65);
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.68);
+
+    if (sunDim > 0.35) {
+      for (let i = 0; i < 4; i++) {
+        const pulse = 0.72 + 0.28 * Math.sin(tick * 0.015 + i * 1.7);
+        const topX = sunX - 110 + i * 85 + (rayParallax - logicalW * 0.175) * 0.25;
+        const spread = 52 + (i % 2) * 28;
+        const rayGrad = ctx.createLinearGradient(topX, 0, topX - 240, logicalH * 0.72);
+        rayGrad.addColorStop(0, `rgba(255, 246, 206, ${(0.11 * sunDim * pulse).toFixed(3)})`);
+        rayGrad.addColorStop(0.55, `rgba(255, 232, 176, ${(0.045 * sunDim * pulse).toFixed(3)})`);
+        rayGrad.addColorStop(1, "rgba(255, 220, 150, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(topX - spread * 0.35, 0);
+        ctx.lineTo(topX + spread * 0.35, 0);
+        ctx.lineTo(topX - 190 + spread * 1.45, logicalH * 0.72);
+        ctx.lineTo(topX - 190 - spread * 1.15, logicalH * 0.72);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   } else if (landscapeName === "motocross2") {
-    // Golden-hour canyon sunset glow
+    // Golden-hour canyon sunset glow + warm low-angle god-rays
     const sunX = logicalW * 0.66;
     const sunY = logicalH * 0.24;
-    const rg = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, logicalW * 0.42);
-    rg.addColorStop(0, `rgba(255, 200, 110, ${(0.26 * sunDim).toFixed(3)})`);
-    rg.addColorStop(0.4, `rgba(255, 128, 48, ${(0.11 * sunDim).toFixed(3)})`);
+    const rg = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, logicalW * 0.44);
+    rg.addColorStop(0, `rgba(255, 200, 110, ${(0.30 * sunDim).toFixed(3)})`);
+    rg.addColorStop(0.4, `rgba(255, 128, 48, ${(0.13 * sunDim).toFixed(3)})`);
     rg.addColorStop(1, "rgba(255, 90, 20, 0)");
     ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, logicalW, logicalH * 0.7);
+    ctx.fillRect(0, 0, logicalW, logicalH * 0.74);
+
+    if (sunDim > 0.32) {
+      for (let i = 0; i < 4; i++) {
+        const pulse = 0.74 + 0.26 * Math.sin(tick * 0.013 + i * 2.1);
+        const topX = sunX - 130 + i * 95 + (rayParallax - logicalW * 0.175) * 0.22;
+        const spread = 56 + (i % 2) * 32;
+        const rayGrad = ctx.createLinearGradient(topX, sunY * 0.2, topX - 270, logicalH * 0.75);
+        rayGrad.addColorStop(0, `rgba(255, 198, 118, ${(0.12 * sunDim * pulse).toFixed(3)})`);
+        rayGrad.addColorStop(0.55, `rgba(255, 138, 64, ${(0.05 * sunDim * pulse).toFixed(3)})`);
+        rayGrad.addColorStop(1, "rgba(255, 100, 30, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(topX - spread * 0.3, 0);
+        ctx.lineTo(topX + spread * 0.3, 0);
+        ctx.lineTo(topX - 220 + spread * 1.6, logicalH * 0.75);
+        ctx.lineTo(topX - 220 - spread * 1.2, logicalH * 0.75);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   } else {
-    // Night Supercross stadium volumetric floodlight cones
+    // Night Supercross stadium volumetric floodlight cones + suspended mist glow
     const sway = Math.sin(tick * 0.012) * 35;
+    const coneBoost = weather === "fog" || weather === "rain" || weather === "storm" ? 1.35 : 1.0;
     for (let i = 0; i < 3; i++) {
       const bx = logicalW * (0.2 + i * 0.3);
-      const grad = ctx.createLinearGradient(bx, 0, bx + sway * (i === 1 ? -1 : 1), logicalH * 0.62);
-      grad.addColorStop(0, "rgba(180, 225, 255, 0.16)");
-      grad.addColorStop(0.6, "rgba(120, 190, 255, 0.05)");
+      const grad = ctx.createLinearGradient(bx, 0, bx + sway * (i === 1 ? -1 : 1), logicalH * 0.66);
+      grad.addColorStop(0, `rgba(185, 228, 255, ${(0.18 * coneBoost).toFixed(3)})`);
+      grad.addColorStop(0.6, `rgba(120, 190, 255, ${(0.065 * coneBoost).toFixed(3)})`);
       grad.addColorStop(1, "rgba(120, 190, 255, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(bx - 16, 0);
-      ctx.lineTo(bx + 16, 0);
-      ctx.lineTo(bx + 150 + sway * (i === 1 ? -1 : 1), logicalH * 0.62);
-      ctx.lineTo(bx - 150 + sway * (i === 1 ? -1 : 1), logicalH * 0.62);
+      ctx.moveTo(bx - 18, 0);
+      ctx.lineTo(bx + 18, 0);
+      ctx.lineTo(bx + 165 + sway * (i === 1 ? -1 : 1), logicalH * 0.66);
+      ctx.lineTo(bx - 165 + sway * (i === 1 ? -1 : 1), logicalH * 0.66);
       ctx.closePath();
       ctx.fill();
     }
   }
+  ctx.restore();
+
+  // 3. Atmospheric Horizon Depth Haze Band (aerial perspective separating distant scenery from the track)
+  ctx.save();
+  const hazeTop = logicalH * 0.30;
+  const hazeH = logicalH * 0.44;
+  const hazeGrad = ctx.createLinearGradient(0, hazeTop, 0, hazeTop + hazeH);
+  let hazeRgb = "214, 232, 248";
+  let hazePeak = 0.14;
+  if (weather === "fog") {
+    hazeRgb = "212, 226, 236";
+    hazePeak = 0.36;
+  } else if (weather === "storm") {
+    hazeRgb = "62, 86, 118";
+    hazePeak = 0.24;
+  } else if (weather === "rain") {
+    hazeRgb = "108, 138, 168";
+    hazePeak = 0.20;
+  } else if (weather === "snow") {
+    hazeRgb = "216, 234, 252";
+    hazePeak = 0.24;
+  } else if (landscapeName === "motocross2") {
+    hazeRgb = "255, 174, 112";
+    hazePeak = weather === "dust" ? 0.26 : 0.18;
+  } else if (landscapeName === "motocross3") {
+    hazeRgb = "64, 118, 186";
+    hazePeak = 0.18;
+  } else if (weather === "dust") {
+    hazeRgb = "242, 212, 164";
+    hazePeak = 0.22;
+  }
+  hazeGrad.addColorStop(0, `rgba(${hazeRgb}, 0)`);
+  hazeGrad.addColorStop(0.52, `rgba(${hazeRgb}, ${hazePeak.toFixed(3)})`);
+  hazeGrad.addColorStop(1, `rgba(${hazeRgb}, 0)`);
+  ctx.fillStyle = hazeGrad;
+  ctx.fillRect(0, hazeTop, logicalW, hazeH);
   ctx.restore();
 }
 
@@ -1501,7 +1693,150 @@ function drawRainCurtainLayer(
   ctx.restore();
 }
 
-// Ground-level track weather FX: live raindrop puddle splash ripples & wet sheen OR low-drifting track dust wisps!
+// Single-path batched parallax snow curtain (0=distant tiny flakes, 1=mid fluttering flakes, 2=close soft bokeh flakes)
+function drawSnowCurtainLayer(
+  ctx: CanvasRenderingContext2D,
+  cam: CameraState,
+  logicalW: number,
+  logicalH: number,
+  tick: number,
+  layer: 0 | 1 | 2
+): void {
+  const counts = [68, 56, 26];
+  const fallSpeeds = [1.4, 2.5, 4.1];
+  const windSpeeds = [-1.1, -2.2, -3.6];
+  const radii = [1.4, 2.3, 4.0];
+  const alphas = [0.42, 0.68, 0.50];
+  const parallax = layer === 0 ? 0.25 : layer === 1 ? 0.65 : 1.15;
+
+  const n = counts[layer];
+  const fy = fallSpeeds[layer];
+  const wx = windSpeeds[layer];
+  const baseR = radii[layer];
+
+  ctx.save();
+  ctx.fillStyle = `rgba(240, 248, 255, ${alphas[layer]})`;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const h1 = ((i * 73856093) >>> 0) % 10000;
+    const h2 = ((i * 19349663 + 4242) >>> 0) % 10000;
+    const sway = Math.sin(tick * 0.032 + i * 1.37) * (8 + layer * 6);
+    const sy = fposmod(h2 * 0.21 + tick * fy * (0.85 + (i % 5) * 0.07), logicalH + 30) - 15;
+    const sx = fposmod(h1 * 0.37 - cam.bgX * parallax + tick * wx + sway, logicalW + 40) - 20;
+    const r = baseR * (0.75 + (i % 4) * 0.16);
+    ctx.moveTo(sx + r, sy);
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.restore();
+}
+
+// Rolling translucent mist / fog banks (background valley layer or foreground camera-skimming layer)
+function drawFogBankLayer(
+  ctx: CanvasRenderingContext2D,
+  atlas: NonNullable<CoreSprites["atlas"]>,
+  cam: CameraState,
+  logicalW: number,
+  logicalH: number,
+  tick: number,
+  isBackground: boolean
+): void {
+  const reg = atlas.windMistCloud;
+  ctx.save();
+  const count = isBackground ? 8 : 9;
+  for (let i = 0; i < count; i++) {
+    const seed = i * 173.9 + (isBackground ? 11.3 : 97.1);
+    const dw = (isBackground ? 380 : 340) + (i % 3) * 120;
+    const dh = dw * 0.44;
+    const speed = isBackground ? 0.45 + (i % 3) * 0.2 : 1.15 + (i % 3) * 0.45;
+    const parallax = isBackground ? 0.18 + (i % 3) * 0.08 : 0.55 + (i % 3) * 0.22;
+    const sx = fposmod(seed * 37.3 - cam.bgX * parallax - tick * speed, logicalW + dw) - dw * 0.5;
+    const sy = isBackground
+      ? logicalH * (0.34 + (i % 4) * 0.10) + Math.sin(tick * 0.012 + i) * 12
+      : logicalH * (0.48 + (i % 4) * 0.13) + Math.cos(tick * 0.016 + i) * 16;
+    ctx.globalAlpha = isBackground ? 0.30 : 0.24;
+    ctx.drawImage(atlas.image, reg.sx, reg.sy, reg.sw, reg.sh, sx - dw * 0.5, sy - dh * 0.5, dw, dh);
+  }
+  ctx.restore();
+}
+
+// Subtle camera-lens raindrop beads near top & side viewport edges during RAIN / STORM
+function drawLensRaindrops(
+  ctx: CanvasRenderingContext2D,
+  logicalW: number,
+  logicalH: number,
+  tick: number,
+  isStorm: boolean
+): void {
+  const count = isStorm ? 14 : 8;
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const period = 160 + (i % 5) * 45;
+    const phase = (tick + i * 53) % period;
+    const life = phase / period;
+    const cycle = Math.floor((tick + i * 53) / period);
+    const h = Math.imul((i * 19349663) ^ (cycle * 83492791), 2654435761) >>> 0;
+    // Place drops near viewport edges so the center gameplay stays crystal clear
+    const edgeBand = i % 3;
+    const x =
+      edgeBand === 0
+        ? (h % Math.max(40, Math.floor(logicalW * 0.18)))
+        : edgeBand === 1
+          ? logicalW - (h % Math.max(40, Math.floor(logicalW * 0.18)))
+          : logicalW * 0.15 + (h % Math.max(40, Math.floor(logicalW * 0.70)));
+    const baseY =
+      edgeBand === 2
+        ? (h >>> 10) % Math.max(30, Math.floor(logicalH * 0.22))
+        : (h >>> 10) % Math.max(40, Math.floor(logicalH * 0.78));
+    const slideY = baseY + life * life * (isStorm ? 46 : 26);
+    const r = (isStorm ? 3.2 : 2.6) + (i % 3) * 1.1;
+    const alpha = Math.sin(life * Math.PI) * (isStorm ? 0.34 : 0.24);
+    if (alpha < 0.02) continue;
+
+    ctx.fillStyle = `rgba(210, 236, 255, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(x, slideY, r * 0.85, r * 1.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Specular highlight dot on each droplet
+    ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 1.35).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x - r * 0.25, slideY - r * 0.35, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Subtle cinematic atmospheric edge vignette tuned per weather & biome
+function drawAtmosphericVignette(
+  ctx: CanvasRenderingContext2D,
+  landscapeName: string,
+  logicalW: number,
+  logicalH: number,
+  weather: WeatherType
+): void {
+  const cx = logicalW * 0.5;
+  const cy = logicalH * 0.5;
+  const innerR = Math.min(logicalW, logicalH) * 0.42;
+  const outerR = Math.hypot(cx, cy) * 1.05;
+  let edgeColor = "rgba(8, 12, 22, 0.22)";
+  if (weather === "storm") edgeColor = "rgba(4, 10, 24, 0.44)";
+  else if (weather === "rain") edgeColor = "rgba(8, 16, 32, 0.32)";
+  else if (weather === "fog") edgeColor = "rgba(182, 202, 216, 0.28)";
+  else if (weather === "snow") edgeColor = "rgba(180, 214, 245, 0.24)";
+  else if (weather === "dust") edgeColor = landscapeName === "motocross2" ? "rgba(82, 34, 10, 0.28)" : "rgba(64, 44, 20, 0.22)";
+  else if (landscapeName === "motocross3") edgeColor = "rgba(4, 8, 20, 0.34)";
+
+  ctx.save();
+  const vig = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+  vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vig.addColorStop(1, edgeColor);
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, logicalW, logicalH);
+  ctx.restore();
+}
+
+// Ground-level track weather FX: raindrop puddle splash ripples, low-drifting track dust, ground fog, or blowing snow!
 function drawTrackSurfaceWeatherFx(
   ctx: CanvasRenderingContext2D,
   track: TrackData,
@@ -1520,9 +1855,9 @@ function drawTrackSurfaceWeatherFx(
 
   if (weather === "rain" || weather === "storm") {
     const isStorm = weather === "storm";
-    const splashCount = isStorm ? 40 : 26;
+    const splashCount = isStorm ? 46 : 30;
     const span = Math.max(800, viewRight - viewLeft);
-    const cell = 180;
+    const cell = 170;
     const baseBucket = Math.floor(viewLeft / cell);
     const numBuckets = Math.min(splashCount, Math.ceil(span / cell) + 2);
     const reg = atlas.rainSplash;
@@ -1547,38 +1882,44 @@ function drawTrackSurfaceWeatherFx(
 
       const frac = localTick / 11.0;
       const scale = (0.55 + frac * 0.85) * invZoom;
-      ctx.globalAlpha = (1.0 - frac) * (isStorm ? 0.82 : 0.65);
+      ctx.globalAlpha = (1.0 - frac) * (isStorm ? 0.84 : 0.66);
       const dw = reg.sw * scale;
       const dh = reg.sh * scale;
       ctx.drawImage(atlas.image, reg.sx, reg.sy, reg.sw, reg.sh, sp.x - dw * 0.5, sp.y - dh * 0.68, dw, dh);
     }
     ctx.restore();
-  } else if (weather === "dust") {
-    // Low-skimming sunlit dust ribbons sweeping across the dirt track surface
-    const reg = atlas.windDustCloud;
+  } else if (weather === "dust" || weather === "fog" || weather === "snow") {
+    // Low-skimming sunlit dust ribbons, ground-hugging fog wisps, or blowing snow spindrift!
+    const reg = weather === "dust" ? atlas.windDustCloud : atlas.windMistCloud;
     const span = Math.max(900, viewRight - viewLeft);
-    const step = 320;
+    const step = weather === "fog" ? 280 : 320;
     const firstSlot = Math.floor((viewLeft - 200) / step);
-    const count = Math.min(10, Math.ceil((span + 400) / step));
+    const count = Math.min(11, Math.ceil((span + 400) / step));
     ctx.save();
     for (let i = 0; i < count; i++) {
       const slot = firstSlot + i;
       const h = Math.imul(slot * 2654435761, 2246822519) >>> 0;
-      const drift = (tick * (2.6 + (h % 4) * 0.55)) % step;
+      const driftSpd = weather === "fog" ? 0.9 + (h % 3) * 0.25 : 2.6 + (h % 4) * 0.55;
+      const drift = (tick * driftSpd) % step;
       const wx = slot * step + drift;
       const wz = (h % 420) + 40;
       const gy = groundHeight(track, wx) - 10 - ((h >>> 7) % 18);
       const sp = worldToScreen(wx, gy, wz, cam, logicalW, logicalH);
-      const dw = (170 + (h % 70)) * invZoom;
+      const dw = (weather === "fog" ? 230 + (h % 90) : 170 + (h % 70)) * invZoom;
       const dh = dw * 0.42;
-      ctx.globalAlpha = 0.24 + 0.10 * Math.sin(tick * 0.04 + slot);
+      ctx.globalAlpha =
+        weather === "fog"
+          ? 0.28 + 0.08 * Math.sin(tick * 0.025 + slot)
+          : weather === "snow"
+            ? 0.18 + 0.08 * Math.sin(tick * 0.035 + slot)
+            : 0.26 + 0.10 * Math.sin(tick * 0.04 + slot);
       ctx.drawImage(atlas.image, reg.sx, reg.sy, reg.sw, reg.sh, sp.x - dw * 0.5, sp.y - dh * 0.5, dw, dh);
     }
     ctx.restore();
   }
 }
 
-// Foreground atmospheric weather FX: driving rain + storm mist + lightning flash OR blowing desert/coastal dust gusts!
+// Foreground atmospheric weather FX: rain/storm + lens drops, rolling fog, swirling snow, dust gusts, bokeh motes & vignette!
 function drawEnvironmentalWeatherFx(
   ctx: CanvasRenderingContext2D,
   landscapeName: string,
@@ -1602,18 +1943,21 @@ function drawEnvironmentalWeatherFx(
     if (atlas) {
       const reg = atlas.windMistCloud;
       ctx.save();
-      const mistCount = isStorm ? 7 : 4;
+      const mistCount = isStorm ? 8 : 5;
       for (let i = 0; i < mistCount; i++) {
         const seed = i * 197.3;
         const dw = 280 + (i % 3) * 90;
         const dh = dw * 0.46;
         const sx = fposmod(seed * 31.7 - cam.bgX * (0.45 + (i % 3) * 0.22) - tick * (2.2 + (i % 4) * 0.8), logicalW + dw) - dw * 0.5;
         const sy = logicalH * (0.42 + (i % 4) * 0.12) + Math.sin(tick * 0.02 + i) * 16;
-        ctx.globalAlpha = isStorm ? 0.26 : 0.16;
+        ctx.globalAlpha = isStorm ? 0.28 : 0.18;
         ctx.drawImage(atlas.image, reg.sx, reg.sy, reg.sw, reg.sh, sx - dw * 0.5, sy - dh * 0.5, dw, dh);
       }
       ctx.restore();
     }
+
+    // Subtle glistening lens raindrops near viewport edges
+    drawLensRaindrops(ctx, logicalW, logicalH, tick, isStorm);
 
     if (lightningAlpha > 0.02) {
       ctx.save();
@@ -1621,6 +1965,22 @@ function drawEnvironmentalWeatherFx(
       ctx.fillRect(0, 0, logicalW, logicalH);
       ctx.restore();
     }
+    drawAtmosphericVignette(ctx, landscapeName, logicalW, logicalH, weather);
+    return;
+  }
+
+  if (weather === "snow") {
+    drawSnowCurtainLayer(ctx, cam, logicalW, logicalH, tick, 1);
+    drawSnowCurtainLayer(ctx, cam, logicalW, logicalH, tick, 2);
+    drawAtmosphericVignette(ctx, landscapeName, logicalW, logicalH, weather);
+    return;
+  }
+
+  if (weather === "fog") {
+    if (atlas) {
+      drawFogBankLayer(ctx, atlas, cam, logicalW, logicalH, tick, false);
+    }
+    drawAtmosphericVignette(ctx, landscapeName, logicalW, logicalH, weather);
     return;
   }
 
@@ -1628,13 +1988,13 @@ function drawEnvironmentalWeatherFx(
   if (weather === "dust" && atlas) {
     const reg = atlas.windDustCloud;
     ctx.save();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       const seed = i * 151.7;
-      const dw = 260 + (i % 3) * 95;
+      const dw = 270 + (i % 3) * 95;
       const dh = dw * 0.46;
-      const sx = fposmod(seed * 29.1 - cam.bgX * (0.55 + (i % 3) * 0.25) - tick * (3.4 + (i % 3) * 1.1), logicalW + dw) - dw * 0.5;
+      const sx = fposmod(seed * 29.1 - cam.bgX * (0.55 + (i % 3) * 0.25) - tick * (3.6 + (i % 3) * 1.1), logicalW + dw) - dw * 0.5;
       const sy = logicalH * (0.36 + (i % 4) * 0.13) + Math.sin(tick * 0.025 + seed) * 18;
-      ctx.globalAlpha = landscapeName === "motocross2" ? 0.34 : 0.24;
+      ctx.globalAlpha = landscapeName === "motocross2" ? 0.36 : 0.26;
       ctx.drawImage(atlas.image, reg.sx, reg.sy, reg.sw, reg.sh, sx - dw * 0.5, sy - dh * 0.5, dw, dh);
     }
     ctx.restore();
@@ -1643,29 +2003,29 @@ function drawEnvironmentalWeatherFx(
   ctx.save();
   const col =
     landscapeName === "motocross1"
-      ? "rgba(255, 242, 200, 0.46)"
+      ? "rgba(255, 242, 200, 0.50)"
       : landscapeName === "motocross2"
-        ? "rgba(255, 186, 120, 0.50)"
-        : "rgba(180, 230, 255, 0.36)";
+        ? "rgba(255, 186, 120, 0.54)"
+        : "rgba(180, 230, 255, 0.40)";
   ctx.fillStyle = col;
   ctx.strokeStyle = col;
-  ctx.lineWidth = 1.3;
+  ctx.lineWidth = 1.35;
   ctx.lineCap = "round";
   const t = tick * 0.016;
-  const moteCount = weather === "dust" ? 44 : 22;
+  const moteCount = weather === "dust" ? 48 : 28;
   ctx.beginPath();
   for (let i = 0; i < moteCount; i++) {
     const seed = i * 97.31;
-    const windSpeed = weather === "dust" ? 5.2 + (i % 4) * 1.6 : 0.6;
+    const windSpeed = weather === "dust" ? 5.4 + (i % 4) * 1.6 : 0.65;
     const px = fposmod(seed * 19.7 - cam.bgX * (0.3 + (i % 4) * 0.15) - tick * windSpeed + Math.sin(t + seed) * 18, logicalW);
     const py = fposmod(seed * 13.1 + Math.cos(t * 0.9 + seed) * 18 + (weather === "dust" ? tick * 0.45 : 0), logicalH * 0.86);
     if (weather === "dust") {
       // Wind-whipped airborne sand/dust streaks
-      const streak = 5 + (i % 4) * 3.5;
+      const streak = 6 + (i % 4) * 3.8;
       ctx.moveTo(px, py);
       ctx.lineTo(px + streak, py - 1.2);
     } else {
-      const r = 1.2 + (i % 3) * 0.75;
+      const r = 1.4 + (i % 3) * 0.9;
       ctx.moveTo(px + r, py);
       ctx.arc(px, py, r, 0, Math.PI * 2);
     }
@@ -1673,6 +2033,8 @@ function drawEnvironmentalWeatherFx(
   if (weather === "dust") ctx.stroke();
   else ctx.fill();
   ctx.restore();
+
+  drawAtmosphericVignette(ctx, landscapeName, logicalW, logicalH, weather);
 }
 
 function drawEnergizer(

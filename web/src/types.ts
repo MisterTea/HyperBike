@@ -190,7 +190,7 @@ export interface RiderState {
   avoidLaneTimer?: number;
 }
 
-export type WeatherType = "dust" | "rain" | "storm" | "clear";
+export type WeatherType = "dust" | "rain" | "storm" | "fog" | "snow" | "clear";
 
 export interface Particle {
   x: number;

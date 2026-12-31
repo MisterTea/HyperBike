@@ -62,8 +62,26 @@ const DEFAULT_TRACK_INDEX = 6; // CoastalRidge (matches Godot TRACKS[6])
 const LIVE_ROTATION_TRACKS = [6, 11, 7, 12, 8, 13, 9, 14, 10, 1, 2, 4];
 const DEFAULT_RIDER_COUNT = 100;
 const FIXED_DT = 1 / 60;
-const CAM_ZOOM_MIN = 0.62;
-const CAM_ZOOM_MAX = 0.95;
+const CAM_ZOOM_MIN = 0.54;
+const CAM_ZOOM_MAX = 1.06;
+
+// Critically-damped spring (C1-continuous, zero overshoot) for buttery Mario-style camera zoom & pan
+function smoothDamp(
+  current: number,
+  target: number,
+  velRef: { v: number },
+  smoothTime: number,
+  dt: number
+): number {
+  const st = Math.max(0.0001, smoothTime);
+  const omega = 2.0 / st;
+  const x = omega * dt;
+  const exp = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = current - target;
+  const temp = (velRef.v + omega * change) * dt;
+  velRef.v = (velRef.v - omega * temp) * exp;
+  return target + (change + temp) * exp;
+}
 
 interface DeadReckonRider {
   initialized: boolean;
@@ -171,6 +189,13 @@ export class HyperBikeApp {
   private npeContainer = document.getElementById("npe-controls")!;
 
   public cam: CameraState = { x: 0, y: 0, bgX: 0, prevBgX: 0, zoom: 1.0 };
+  private camLookFrac = 0; // 0 = centered when stopped, ~0.25 = panned right at top speed (Mario-style)
+  private camSpeedSmooth = 0;
+  private camZoomVel = { v: 0 };
+  private camLookVel = { v: 0 };
+  private camXVel = { v: 0 };
+  private camYVel = { v: 0 };
+  private shakePhase = 0;
   private lastFrameMs = performance.now();
   private accum = 0;
   private netTickAccum = 0;
@@ -240,7 +265,14 @@ export class HyperBikeApp {
     this.syncBikeButtonLabel();
 
     const wxParam = (params.get("weather") || "").trim().toLowerCase();
-    if (wxParam === "rain" || wxParam === "storm" || wxParam === "dust" || wxParam === "clear") {
+    if (
+      wxParam === "rain" ||
+      wxParam === "storm" ||
+      wxParam === "dust" ||
+      wxParam === "fog" ||
+      wxParam === "snow" ||
+      wxParam === "clear"
+    ) {
       this.weatherOverride = wxParam;
       this.weather = wxParam;
     }
@@ -606,8 +638,16 @@ export class HyperBikeApp {
     }
 
     const focus = this.getFocusRider();
-    this.cam.zoom = CAM_ZOOM_MIN * (window.innerHeight > window.innerWidth ? 0.6 : 1.0);
-    this.cam.x = focus.x + SCREEN_W * 0.2 * this.cam.zoom - SCREEN_W * 0.5;
+    const portraitMult = window.innerHeight > window.innerWidth ? 0.62 : 1.0;
+    this.cam.zoom = CAM_ZOOM_MIN * portraitMult;
+    this.camLookFrac = 0;
+    this.camSpeedSmooth = 0;
+    this.camZoomVel.v = 0;
+    this.camLookVel.v = 0;
+    this.camXVel.v = 0;
+    this.camYVel.v = 0;
+    // Start zoomed-in and centered on the stopped bike at the starting line!
+    this.cam.x = focus.x - SCREEN_W * 0.5;
     this.cam.y = focus.y + 45.0 - SCREEN_H * 0.5;
     this.cam.bgX = this.cam.x;
     this.cam.prevBgX = this.cam.x;
@@ -1055,15 +1095,16 @@ export class HyperBikeApp {
   private pickDynamicWeather(track: TrackData, landName: string, roundNum: number): WeatherType {
     const id = track.id;
     if (id === "MuddyGauntlet" || id === "InfernoGauntlet" || id === "HyperFinale") return "storm";
-    if (id === "ApexSupercross" || id === "AfraidOfHeights") return "rain";
+    if (id === "ApexSupercross" || id === "AfraidOfHeights") return roundNum % 2 === 0 ? "fog" : "rain";
+    if (id === "SkylineStunts") return "snow";
     if (landName === "motocross2" || id === "RhythmDunes" || id === "CanyonRun") {
       return roundNum % 3 === 0 ? "rain" : "dust";
     }
     if (landName === "motocross3") {
-      return roundNum % 2 === 0 ? "storm" : "rain";
+      return roundNum % 3 === 0 ? "fog" : roundNum % 2 === 0 ? "storm" : "rain";
     }
-    // Rotate vivid environmental weather across rounds on coastal/procedural tracks (windswept dust -> driving rain -> thunderstorm)
-    const cycle: WeatherType[] = ["dust", "rain", "storm"];
+    // Rotate vivid environmental weather across rounds on coastal/procedural tracks
+    const cycle: WeatherType[] = ["dust", "rain", "storm", "fog", "snow"];
     return cycle[(Math.max(1, roundNum) + track.index) % cycle.length];
   }
 
@@ -1078,6 +1119,8 @@ export class HyperBikeApp {
       dust: "🌪️",
       rain: "🌧️",
       storm: "⛈️",
+      fog: "🌫️",
+      snow: "❄️",
       clear: "☀️",
     };
     this.weatherBtn.textContent = icons[this.weather] || "🌪️";
@@ -1085,13 +1128,13 @@ export class HyperBikeApp {
   }
 
   public cycleWeather(): void {
-    const order: WeatherType[] = ["dust", "rain", "storm", "clear"];
+    const order: WeatherType[] = ["dust", "rain", "storm", "fog", "snow", "clear"];
     const next = order[(order.indexOf(this.weather) + 1) % order.length];
     this.weather = next;
     this.weatherOverride = next;
     if (next === "storm") {
-      this.lightningAlpha = 0.75;
-      this.nextLightningTimer = 3.5;
+      this.lightningAlpha = 0.85;
+      this.nextLightningTimer = 3.2;
     } else {
       this.lightningAlpha = 0;
     }
@@ -1103,6 +1146,8 @@ export class HyperBikeApp {
         dust: "DUST GUSTS",
         rain: "DRIVING RAIN",
         storm: "THUNDERSTORM",
+        fog: "ROLLING FOG",
+        snow: "ALPINE SNOW",
         clear: "CLEAR SKIES",
       };
       this.spawnPopup(me, `WEATHER: ${labels[next]}`, "#7dd3fc");
@@ -2056,7 +2101,16 @@ export class HyperBikeApp {
       this.lightningAlpha = 0;
     }
 
-    const windAx = this.weather === "dust" ? -95.0 : this.weather === "storm" ? -75.0 : -22.0;
+    const windAx =
+      this.weather === "dust"
+        ? -95.0
+        : this.weather === "storm"
+          ? -75.0
+          : this.weather === "snow"
+            ? -48.0
+            : this.weather === "fog"
+              ? -14.0
+              : -22.0;
 
     // O(1) swap-pop particle update loop (handles 650+ dirt clods, dust plumes, mud chunks & droplets in <0.08ms!)
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -2153,34 +2207,54 @@ export class HyperBikeApp {
     }
   }
 
-  // Exact port of game.gd::_update_camera() + sub-tick dead-reckoned focus for native 90Hz/120Hz smoothness
+  // Mario-style dynamic chase camera: smoothly zooms OUT & pans RIGHT as the player speeds up,
+  // then smoothly zooms IN & centers on the player when slowing/stopping — plus subtle tactile shake!
   private updateCamera(delta: number, subDt = 0): void {
-    const ms = delta * 1000.0;
+    const dt = Math.min(0.05, Math.max(0.001, delta));
     const focus = this.getFocusRider();
     if (!focus) return;
 
     let focusX = focus.x + (focus.ragdoll ? 0 : focus.vx * subDt);
     let focusY = focus.y + (focus.ragdoll ? 0 : focus.vy * subDt) + 45.0;
-    const focusSpeed = focus.vx;
+    const rawForwardSpeed = focus.ragdoll ? 0 : Math.max(0, focus.vx);
 
     if (focus.ragdoll && focus.ragdollParts["Chest"]) {
       focusX = focus.ragdollParts["Chest"].x;
       focusY = focus.ragdollParts["Chest"].y;
     }
 
-    // Close chase camera: zoomed in tight at low speed, easing out a little at high speed / Turbo so the track ahead stays readable.
-    // Portrait screens zoom in further since the 1024-wide world is squeezed into a narrow phone width.
-    const portraitMult = window.innerHeight > window.innerWidth ? 0.6 : 1.0;
-    const speedZoom = Math.max(CAM_ZOOM_MIN, Math.min(CAM_ZOOM_MAX, CAM_ZOOM_MIN + Math.max(0, focusSpeed - 300) / 2600));
-    const targetZoom = speedZoom * portraitMult;
-    this.cam.zoom += (targetZoom - this.cam.zoom) * Math.min(1.0, 0.0015 * ms);
+    // Smooth the tracked speed slightly so bumps/jumps never pump the zoom or pan
+    const speedBlend = 1.0 - Math.exp(-(rawForwardSpeed > this.camSpeedSmooth ? 3.8 : 2.6) * dt);
+    this.camSpeedSmooth += (rawForwardSpeed - this.camSpeedSmooth) * speedBlend;
 
-    // Keep the player's bike at the same screen spot (~30% from left) regardless of zoom level
-    const targetX = focusX + SCREEN_W * 0.2 * this.cam.zoom - SCREEN_W * 0.5;
-    const targetY = focusY - SCREEN_H * 0.5;
+    // Normalize speed into [0..1] with smoothstep curve (stopped < 45px/s -> 0, full speed >= 1120px/s -> 1)
+    const speedLin = Math.max(0, Math.min(1, (this.camSpeedSmooth - 45.0) / 1075.0));
+    const speedEased = speedLin * speedLin * (3.0 - 2.0 * speedLin);
+    const turboBonus = !focus.ragdoll && focus.boosting ? 0.14 : 0;
+
+    // 1. Smooth Mario-style zoom: tight close-up when stopped, wide sweeping view at speed / Turbo
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const portraitMult = isPortrait ? 0.62 : 1.0;
+    const targetZoom =
+      (CAM_ZOOM_MIN + (CAM_ZOOM_MAX - CAM_ZOOM_MIN) * speedEased + turboBonus * 0.55) * portraitMult;
+    const zoomSmoothTime = targetZoom > this.cam.zoom ? 0.52 : 0.68;
+    this.cam.zoom = smoothDamp(this.cam.zoom, targetZoom, this.camZoomVel, zoomSmoothTime, dt);
+
+    // 2. Smooth Mario-style horizontal pan: centered (0.0) when stopped, panned right (~24% viewport) at speed
+    const maxLookFrac = isPortrait ? 0.18 : 0.25;
+    const targetLookFrac = Math.min(maxLookFrac + 0.03, maxLookFrac * speedEased + turboBonus * 0.22);
+    const lookSmoothTime = targetLookFrac > this.camLookFrac ? 0.52 : 0.72;
+    this.camLookFrac = smoothDamp(this.camLookFrac, targetLookFrac, this.camLookVel, lookSmoothTime, dt);
+
+    const { logicalW } = this.getLogicalViewport();
+    const lookAheadWorldX = this.camLookFrac * logicalW * this.cam.zoom;
+    const targetX = focusX + lookAheadWorldX - SCREEN_W * 0.5;
+    const targetY = focusY - SCREEN_H * 0.5 - speedEased * 18.0;
+
     const diffX = targetX - this.cam.x;
     if (diffX < -this.track.length * 0.5) {
       this.cam.x = targetX;
+      this.camXVel.v = 0;
     } else {
       this.cam.bgX += targetX - this.cam.prevBgX;
     }
@@ -2189,20 +2263,44 @@ export class HyperBikeApp {
     if (Math.abs(targetX - this.cam.x) > 1000.0) {
       this.cam.x = targetX;
       this.cam.y = targetY;
+      this.camXVel.v = 0;
+      this.camYVel.v = 0;
     } else {
-      // Faster horizontal follow so the zoomed-in player bike never drifts far from its screen anchor at speed
-      this.cam.x += (targetX - this.cam.x) * Math.min(1.0, 0.012 * ms);
-      this.cam.y += (targetY - this.cam.y) * Math.min(1.0, 0.006 * ms);
+      // Critically-damped spring follow keeps motion buttery at every refresh rate
+      this.cam.x = smoothDamp(this.cam.x, targetX, this.camXVel, 0.13, dt);
+      this.cam.y = smoothDamp(this.cam.y, targetY, this.camYVel, 0.22, dt);
     }
 
-    // Exponentially decaying micro camera shake
-    const mag = this.cam.shakeMag || 0;
-    if (mag > 0.15) {
-      this.cam.shakeX = (Math.random() * 2 - 1) * mag;
-      this.cam.shakeY = (Math.random() * 2 - 1) * mag;
-      this.cam.shakeMag = mag * Math.pow(0.015, delta);
+    // 3. Slight organic camera shake: subtle continuous speed/dirt/turbo rumble + smooth impulse trauma decay
+    this.shakePhase += dt;
+    let ambientRumble = 0;
+    if (!focus.ragdoll && this.phase === "racing") {
+      if (focus.grounded && rawForwardSpeed > 420) {
+        ambientRumble += Math.min(1.5, ((rawForwardSpeed - 420) / 880) * 1.5);
+      }
+      if (focus.boosting) {
+        ambientRumble += 1.15;
+      }
+      if (focus.motorSpeedLimit < 45 || (focus.boostPadTimer || 0) > 0) {
+        ambientRumble += 0.9;
+      }
+    }
+
+    const impulseMag = this.cam.shakeMag || 0;
+    if (impulseMag > 0.12) {
+      this.cam.shakeMag = impulseMag * Math.pow(0.012, dt);
     } else {
       this.cam.shakeMag = 0;
+    }
+
+    const totalShake = ambientRumble + (this.cam.shakeMag || 0);
+    if (totalShake > 0.08) {
+      const p = this.shakePhase;
+      const nx = Math.sin(p * 47.3) * 0.62 + Math.sin(p * 89.1 + 1.3) * 0.38;
+      const ny = Math.cos(p * 53.7 + 0.7) * 0.62 + Math.sin(p * 97.3 + 2.1) * 0.38;
+      this.cam.shakeX = nx * totalShake;
+      this.cam.shakeY = ny * totalShake * 0.85;
+    } else {
       this.cam.shakeX = 0;
       this.cam.shakeY = 0;
     }
