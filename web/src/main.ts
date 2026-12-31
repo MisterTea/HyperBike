@@ -1865,6 +1865,7 @@ export class HyperBikeApp {
     this.updateParticles(dt);
     this.updateCheckeredFlags(dt);
     this.sound.updateEngine(Math.abs(focus.vx) / 865.0, focus.rideBoost.active, focus.grounded, focus.throttle);
+    this.sound.updateWeatherAmbience(this.weather, Math.abs(focus.vx) / 865.0);
   }
 
   private stepClientDeadReckoning(dt: number, tickMs: number): void {
@@ -2094,6 +2095,7 @@ export class HyperBikeApp {
       this.nextLightningTimer -= delta;
       if (this.nextLightningTimer <= 0) {
         this.lightningAlpha = 0.65 + Math.random() * 0.35;
+        this.sound.playThunder(this.lightningAlpha);
         // Occasional double-flicker lightning
         this.nextLightningTimer = Math.random() < 0.35 ? 0.14 : 3.4 + Math.random() * 5.2;
       }
